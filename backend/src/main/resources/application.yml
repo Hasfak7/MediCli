@@ -1,0 +1,48 @@
+server:
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+
+spring:
+  application:
+    name: medichannel-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/medichannel}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres123}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: Asia/Colombo
+    show-sql: false
+
+  jackson:
+    time-zone: Asia/Colombo
+    date-format: yyyy-MM-dd'T'HH:mm:ssXXX
+
+# Custom MediChannel System Properties
+medichannel:
+  jwt:
+    secret: ${JWT_SECRET:4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24 hours
+  encryption:
+    # 256-bit AES key in Base64 (used for AES-256-GCM at rest)
+    aes-key: ${AES_SECRET_KEY:T1prfI2eDxorPE1eb3qLnA0eLzpLXG1+j5oLHC0+T1o=}
+    # 256-bit HMAC key in Base64 (used for searchable email/NIC hashes)
+    hmac-key: ${HMAC_SECRET_KEY:mot8bV5POiscDZ6PemtcTT4vGgucjX5vWks8LR4Pmos=}
+  admin:
+    bootstrap-email: ${ADMIN_BOOTSTRAP_EMAIL:admin@medichannel.lk}
+    bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:Password123!}
+    bootstrap-name: ${ADMIN_BOOTSTRAP_NAME:System Administrator}
+  cors:
+    allowed-origins: ${FRONTEND_URL:http://localhost:3000,http://127.0.0.1:3000}

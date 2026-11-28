@@ -1,0 +1,224 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { apiFetch } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+
+export default function HomePage() {
+  const { user, login } = useAuth();
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [notices, setNotices] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      apiFetch<any[]>('/api/sessions').catch(() => []),
+      apiFetch<any[]>('/api/notices').catch(() => []),
+    ]).then(([sessData, noticeData]) => {
+      setSessions(sessData || []);
+      setNotices(noticeData || []);
+      setLoading(false);
+    });
+  }, []);
+
+  const handleQuickLogin = async (email: string) => {
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: 'Password123!' }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        login(data, data.token);
+      } else {
+        alert(data.message || 'Login failed');
+      }
+    } catch (e: any) {
+      alert(e.message || 'Connection error');
+    }
+  };
+
+  return (
+    <div className="space-y-12">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-900/60 via-slate-900 to-slate-950 border border-teal-500/20 p-8 sm:p-12 shadow-2xl">
+        <div className="max-w-3xl space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold">
+            <span className="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+            Lanka Care Hospital, Colombo • Live Channelling
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+            Seamless Hospital Channelling &amp; <span className="text-teal-400">Real-Time</span> Appointments
+          </h1>
+          <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
+            Book physical clinic examinations and private online consultations with 40+ leading specialists. Follow your queue number live, consult in encrypted chat rooms, and receive digital prescriptions instantly.
+          </p>
+          <div className="flex flex-wrap gap-4 pt-2">
+            <Link
+              href="/search"
+              className="px-6 py-3 rounded-xl bg-teal-500 text-slate-950 font-bold hover:bg-teal-400 shadow-lg shadow-teal-500/25 transition transform hover:-translate-y-0.5"
+            >
+              Book a Doctor Now
+            </Link>
+            {!user && (
+              <Link
+                href="/register"
+                className="px-6 py-3 rounded-xl bg-slate-800 text-white font-semibold hover:bg-slate-700 border border-slate-700 transition"
+              >
+                Create Patient Account
+              </Link>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Hospital Notices */}
+      {notices.length > 0 && (
+        <section className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+          <div className="flex items-center gap-2 mb-4 text-teal-400 font-semibold text-sm uppercase tracking-wider">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Hospital Announcements &amp; Notices
+          </div>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {notices.map((n) => (
+              <div key={n.id} className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                <h4 className="font-bold text-white text-base mb-1">{n.title}</h4>
+                <p className="text-slate-400 text-sm leading-relaxed">{n.content}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Today's Active Channelling Sessions */}
+      <section className="space-y-6">
+        <div className="flex justify-between items-center">
+          <div>
+            <h2 className="text-2xl font-bold text-white tracking-tight">Available Channelling Sessions</h2>
+            <p className="text-sm text-slate-400">Live booking slots for today and upcoming clinics</p>
+          </div>
+          <Link href="/search" className="text-sm font-semibold text-teal-400 hover:text-teal-300">
+            View All Doctors &rarr;
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="text-center py-12 text-slate-500">Loading live sessions...</div>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-6">
+            {sessions.map((s) => (
+              <div
+                key={s.id}
+                className="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between space-y-4"
+              >
+                <div className="flex justify-between items-start">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-800 text-teal-300 border border-slate-700">
+                      {s.specialisationName}
+                    </span>
+                    <h3 className="text-xl font-bold text-white mt-2">{s.doctorName}</h3>
+                    <div className="text-xs text-slate-400 mt-1">
+                      {s.sessionType === 'PHYSICAL' ? `Room: ${s.roomNumber}` : 'Online Video/Chat Clinic'}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-lg font-black text-white">LKR {s.fee.toLocaleString()}</span>
+                    <div className="text-[10px] text-slate-400">Hospital Fee</div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 py-3 border-y border-slate-800/80 text-center text-xs">
+                  <div>
+                    <div className="text-slate-500">Date &amp; Time</div>
+                    <div className="font-semibold text-slate-200 mt-0.5">{s.sessionDate} {s.startTime.slice(0, 5)}</div>
+                  </div>
+                  <div>
+                    <div className="text-slate-500">Now Serving</div>
+                    <div className="font-bold text-amber-400 mt-0.5">#{s.currentServingNumber || 0}</div>
+                  </div>
+                  <div>
+                    <div className="text-slate-500">Slots Left</div>
+                    <div className="font-bold text-teal-400 mt-0.5">{s.availableCount} / {s.maxPatients}</div>
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center pt-2">
+                  <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
+                    s.status === 'IN_PROGRESS' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
+                    s.status === 'OPEN' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
+                    'bg-slate-800 text-slate-400'
+                  }`}>
+                    {s.status}
+                  </span>
+                  <Link
+                    href={`/patient/book/${s.id}`}
+                    className="px-4 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 transition"
+                  >
+                    Channel Now
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Presentation & Testing Sandbox Accounts Quick-Access */}
+      <section className="bg-slate-900 border border-slate-800 rounded-3xl p-8">
+        <div className="max-w-2xl mb-6">
+          <span className="text-xs font-bold uppercase tracking-wider text-teal-400">Testing &amp; Demo Mode</span>
+          <h2 className="text-2xl font-bold text-white mt-1">One-Click Role Switcher (Presentation Sandbox)</h2>
+          <p className="text-sm text-slate-400 mt-1">
+            Test any of the 4 roles with pre-seeded encrypted data and standard password <code className="text-teal-300">Password123!</code>
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button
+            onClick={() => handleQuickLogin('patient.nimal@gmail.com')}
+            className="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/50 transition text-left space-y-1"
+          >
+            <span className="text-xs font-bold text-teal-400">CUSTOMER (Patient)</span>
+            <div className="font-semibold text-white text-sm">Nimal Fernando</div>
+            <div className="text-xs text-slate-400 truncate">patient.nimal@gmail.com</div>
+            <div className="text-[10px] text-emerald-400 font-medium">Online session in progress</div>
+          </button>
+
+          <button
+            onClick={() => handleQuickLogin('dr.perera@medichannel.lk')}
+            className="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/50 transition text-left space-y-1"
+          >
+            <span className="text-xs font-bold text-teal-400">DOCTOR (Cardiology)</span>
+            <div className="font-semibold text-white text-sm">Dr. Aruna Perera</div>
+            <div className="text-xs text-slate-400 truncate">dr.perera@medichannel.lk</div>
+            <div className="text-[10px] text-amber-400 font-medium">Clinic live now</div>
+          </button>
+
+          <button
+            onClick={() => handleQuickLogin('manager@medichannel.lk')}
+            className="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/50 transition text-left space-y-1"
+          >
+            <span className="text-xs font-bold text-teal-400">MANAGER</span>
+            <div className="font-semibold text-white text-sm">Centre Manager</div>
+            <div className="text-xs text-slate-400 truncate">manager@medichannel.lk</div>
+            <div className="text-[10px] text-blue-400 font-medium">Reception &amp; Reports</div>
+          </button>
+
+          <button
+            onClick={() => handleQuickLogin('admin@medichannel.lk')}
+            className="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-teal-500/50 transition text-left space-y-1"
+          >
+            <span className="text-xs font-bold text-teal-400">ADMIN</span>
+            <div className="font-semibold text-white text-sm">IT Administrator</div>
+            <div className="text-xs text-slate-400 truncate">admin@medichannel.lk</div>
+            <div className="text-[10px] text-purple-400 font-medium">Audit logs &amp; Staff</div>
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
