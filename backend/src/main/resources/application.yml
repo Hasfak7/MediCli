@@ -21,6 +21,7 @@ spring:
       ddl-auto: none
     properties:
       hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: false
         jdbc:
           time_zone: Asia/Colombo
@@ -45,4 +46,4 @@ medichannel:
     bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:Password123!}
     bootstrap-name: ${ADMIN_BOOTSTRAP_NAME:System Administrator}
   cors:
-    allowed-origins: ${FRONTEND_URL:http://localhost:3000,http://127.0.0.1:3000}
+    allowed-origins: ${FRONTEND_URL:https://medi-cli.vercel.app,http://localhost:3000,http://127.0.0.1:3000}
