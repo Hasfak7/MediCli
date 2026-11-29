@@ -1,7 +1,8 @@
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'http://localhost:8080/ws';
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/$/, '');
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL || `${API_BASE}/ws`;
 
 export function createStompClient(onConnect?: () => void, onError?: (err: any) => void): Client {
   const client = new Client({
@@ -22,4 +23,3 @@ export function createStompClient(onConnect?: () => void, onError?: (err: any) =
 
   return client;
 }
-
