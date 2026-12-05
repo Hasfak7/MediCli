@@ -184,9 +184,9 @@ export default function Navbar() {
                   </button>
                 )}
 
-                <div className="flex flex-col text-right hidden sm:block">
-                  <span className="text-xs text-slate-300 font-medium">{user.name || user.email}</span>
-                  <span className="text-[10px] uppercase tracking-wider text-teal-400 font-bold">{user.role}</span>
+                <div className="hidden sm:flex flex-col items-end text-right gap-0.5">
+                  <span className="text-xs text-slate-300 font-medium leading-tight">{user.name || user.email}</span>
+                  <span className="text-[10px] uppercase tracking-wider text-teal-400 font-bold leading-tight">{user.role}</span>
                 </div>
 
                 <button

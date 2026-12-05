@@ -8,19 +8,36 @@ import { useAuth } from '@/context/AuthContext';
 export default function HomePage() {
   const { user, login } = useAuth();
   const [sessions, setSessions] = useState<any[]>([]);
+  const [doctors, setDoctors] = useState<any[]>([]);
+  const [specialisations, setSpecialisations] = useState<any[]>([]);
   const [notices, setNotices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       apiFetch<any[]>('/api/sessions').catch(() => []),
+      apiFetch<any[]>('/api/doctors').catch(() => []),
+      apiFetch<any[]>('/api/specialisations').catch(() => []),
       apiFetch<any[]>('/api/notices').catch(() => []),
-    ]).then(([sessData, noticeData]) => {
+    ]).then(([sessData, docData, specData, noticeData]) => {
       setSessions(sessData || []);
+      setDoctors(docData || []);
+      setSpecialisations(specData || []);
       setNotices(noticeData || []);
       setLoading(false);
     });
   }, []);
+
+  const sessionsThisWeekCount = sessions.filter((s) => {
+    if (!s.sessionDate) return false;
+    const [year, month, day] = String(s.sessionDate).split('-').map(Number);
+    if (!year || !month || !day) return false;
+    const sessionDay = new Date(year, month - 1, day);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((sessionDay.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    return diffDays >= 0 && diffDays < 7;
+  }).length;
 
   const handleQuickLogin = async (email: string) => {
     try {
@@ -39,6 +56,27 @@ export default function HomePage() {
       alert(e.message || 'Connection error');
     }
   };
+
+  const overviewStats = [
+    {
+      label: 'Visiting Doctors',
+      value: doctors.length,
+      subtitle: 'Registered consultants available',
+      accentClass: 'text-teal-400',
+    },
+    {
+      label: 'Specialisations',
+      value: specialisations.length,
+      subtitle: 'Medical departments covered',
+      accentClass: 'text-emerald-400',
+    },
+    {
+      label: 'Sessions This Week',
+      value: sessionsThisWeekCount,
+      subtitle: 'Upcoming clinics in the next 7 days',
+      accentClass: 'text-amber-400',
+    },
+  ];
 
   return (
     <div className="space-y-12">
@@ -72,6 +110,26 @@ export default function HomePage() {
             )}
           </div>
         </div>
+      </section>
+
+      {/* Hospital Live Totals */}
+      <section aria-label="Hospital summary statistics" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {overviewStats.map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-2xl bg-slate-900 border border-slate-800 p-6 flex flex-col justify-between space-y-2"
+          >
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              {stat.label}
+            </div>
+            <div className={`text-4xl font-black tracking-tight ${stat.accentClass}`}>
+              {loading ? '—' : stat.value}
+            </div>
+            <div className="text-xs text-slate-500">
+              {stat.subtitle}
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* Hospital Notices */}
