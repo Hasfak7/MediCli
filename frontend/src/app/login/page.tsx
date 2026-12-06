@@ -52,15 +52,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto my-10 space-y-6">
-      <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-2xl">
-        <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-teal-500/10 border border-teal-500/30 text-teal-400 font-black text-2xl mx-auto flex items-center justify-center mb-3">
+    <div className="max-w-md mx-auto my-8 sm:my-12 space-y-6">
+      <div className="relative bg-slate-900/90 border border-slate-800 p-8 rounded-3xl shadow-2xl overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 right-0 w-48 h-48 rounded-full bg-teal-500/10 blur-3xl"
+        />
+        <div className="relative text-center mb-6">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-400 to-emerald-500 text-slate-950 font-black text-2xl mx-auto flex items-center justify-center mb-3 shadow-lg shadow-teal-500/20">
             +
           </div>
-          <h2 className="text-2xl font-bold text-white">Log in to MediChannel</h2>
+          <h1 className="text-2xl font-black text-white tracking-tight">Welcome Back</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Access appointments, live consultation rooms and clinic management
+            Sign in to access appointments, live consultation rooms &amp; clinic queues
           </p>
         </div>
 

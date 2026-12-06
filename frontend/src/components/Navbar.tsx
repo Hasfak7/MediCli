@@ -2,14 +2,17 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { apiFetch } from '@/lib/api';
 import { createStompClient } from '@/lib/websocket';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const pathname = usePathname();
   const [notifications, setNotifications] = useState<any[]>([]);
   const [showDrawer, setShowDrawer] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Forced / Requested Password Change
   const [showPasswordModal, setShowPasswordModal] = useState(false);
@@ -78,57 +81,65 @@ export default function Navbar() {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
+  const navLinks = [
+    { href: '/search', label: 'Find Doctors', show: true },
+    { href: '/patient/dashboard', label: 'My Appointments', show: user?.role === 'CUSTOMER' },
+    { href: '/doctor/dashboard', label: 'Doctor Clinic', show: user?.role === 'DOCTOR' },
+    {
+      href: '/manager/dashboard',
+      label: 'Reception & Sessions',
+      show: user?.role === 'MANAGER' || user?.role === 'ADMIN',
+    },
+    {
+      href: '/manager/reports',
+      label: 'Reports & Analytics',
+      show: user?.role === 'MANAGER' || user?.role === 'ADMIN',
+    },
+    { href: '/admin/dashboard', label: 'Admin Control & Logs', show: user?.role === 'ADMIN' },
+  ].filter((link) => link.show);
+
   return (
-    <nav className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-50">
+    <nav className="bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80 text-white sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center font-bold text-slate-950 text-xl">
+          <div className="flex items-center gap-6">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center font-black text-slate-950 text-xl shadow-md shadow-teal-500/20 group-hover:scale-105 transition-transform">
                 +
               </span>
-              <span className="text-xl font-bold tracking-tight text-white">
-                Medi<span className="text-teal-400">Channel</span>
-              </span>
+              <div className="leading-none">
+                <span className="text-lg font-extrabold tracking-tight text-white">
+                  Medi<span className="text-teal-400">Channel</span>
+                </span>
+                <span className="block text-[9px] uppercase tracking-widest text-slate-400 font-semibold">
+                  Lanka Care
+                </span>
+              </div>
             </Link>
 
-            <div className="hidden md:flex items-center space-x-4 text-sm font-medium">
-              <Link href="/search" className="text-slate-300 hover:text-white transition">
-                Find Doctors
-              </Link>
-              {user?.role === 'CUSTOMER' && (
-                <>
-                  <Link href="/patient/dashboard" className="text-slate-300 hover:text-white transition">
-                    My Appointments
+            <div className="hidden md:flex items-center gap-1 text-sm font-medium">
+              {navLinks.map((link) => {
+                const isActive = pathname === link.href || pathname?.startsWith(`${link.href}/`);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`px-3 py-1.5 rounded-xl transition ${
+                      isActive
+                        ? 'bg-teal-500/15 text-teal-300 border border-teal-500/30 font-semibold'
+                        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                    }`}
+                  >
+                    {link.label}
                   </Link>
-                </>
-              )}
-              {user?.role === 'DOCTOR' && (
-                <Link href="/doctor/dashboard" className="text-slate-300 hover:text-white transition">
-                  Doctor Clinic
-                </Link>
-              )}
-              {(user?.role === 'MANAGER' || user?.role === 'ADMIN') && (
-                <>
-                  <Link href="/manager/dashboard" className="text-slate-300 hover:text-white transition">
-                    Reception & Sessions
-                  </Link>
-                  <Link href="/manager/reports" className="text-slate-300 hover:text-white transition">
-                    Reports & Analytics
-                  </Link>
-                </>
-              )}
-              {user?.role === 'ADMIN' && (
-                <Link href="/admin/dashboard" className="text-slate-300 hover:text-white transition">
-                  Admin Control & Logs
-                </Link>
-              )}
+                );
+              })}
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5">
             {user ? (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 {/* Notification Bell */}
                 <div className="relative">
                   <button
@@ -136,14 +147,14 @@ export default function Navbar() {
                       setShowDrawer(!showDrawer);
                       if (!showDrawer && unreadCount > 0) markAllRead();
                     }}
-                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition relative"
+                    className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition relative"
                     title="Notifications"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                     </svg>
                     {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                      <span className="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-sm shadow-rose-500/40 animate-pulse">
                         {unreadCount}
                       </span>
                     )}
@@ -151,20 +162,20 @@ export default function Navbar() {
 
                   {/* Notification Dropdown */}
                   {showDrawer && (
-                    <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl overflow-hidden z-50">
-                      <div className="p-3 bg-slate-900 border-b border-slate-700 flex justify-between items-center">
-                        <span className="text-sm font-semibold">Live Notifications</span>
-                        <span className="text-xs text-slate-400">{notifications.length} total</span>
+                    <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden z-50">
+                      <div className="p-3.5 bg-slate-950/90 border-b border-slate-800 flex justify-between items-center">
+                        <span className="text-sm font-semibold text-white">Live Notifications</span>
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-teal-300 font-medium">{notifications.length} total</span>
                       </div>
-                      <div className="max-h-80 overflow-y-auto divide-y divide-slate-700/50">
+                      <div className="max-h-80 overflow-y-auto divide-y divide-slate-800/70">
                         {notifications.length === 0 ? (
-                          <div className="p-4 text-center text-sm text-slate-400">No notifications yet</div>
+                          <div className="p-6 text-center text-sm text-slate-400">No notifications yet</div>
                         ) : (
                           notifications.slice(0, 10).map((n) => (
-                            <div key={n.id} className={`p-3 text-sm ${!n.read ? 'bg-teal-950/30' : ''}`}>
-                              <div className="font-medium text-teal-300">{n.title}</div>
-                              <div className="text-slate-300 text-xs mt-1">{n.message}</div>
-                              <div className="text-[10px] text-slate-400 mt-1">
+                            <div key={n.id} className={`p-3.5 text-sm ${!n.read ? 'bg-teal-950/30' : ''}`}>
+                              <div className="font-semibold text-teal-300">{n.title}</div>
+                              <div className="text-slate-300 text-xs mt-1 leading-relaxed">{n.message}</div>
+                              <div className="text-[10px] text-slate-500 mt-1.5">
                                 {new Date(n.createdAt).toLocaleTimeString()}
                               </div>
                             </div>
@@ -184,14 +195,19 @@ export default function Navbar() {
                   </button>
                 )}
 
-                <div className="hidden sm:flex flex-col items-end text-right gap-0.5">
-                  <span className="text-xs text-slate-300 font-medium leading-tight">{user.name || user.email}</span>
-                  <span className="text-[10px] uppercase tracking-wider text-teal-400 font-bold leading-tight">{user.role}</span>
+                <div className="hidden sm:flex items-center gap-2.5 pl-2 pr-3 py-1 rounded-xl bg-slate-900/90 border border-slate-800">
+                  <div className="w-7 h-7 rounded-lg bg-teal-500/15 border border-teal-500/30 text-teal-300 font-bold text-xs flex items-center justify-center uppercase">
+                    {(user.name || user.email || 'U').charAt(0)}
+                  </div>
+                  <div className="flex flex-col items-end text-right gap-0.5">
+                    <span className="text-xs text-slate-200 font-semibold leading-tight">{user.name || user.email}</span>
+                    <span className="text-[10px] uppercase tracking-wider text-teal-400 font-bold leading-tight">{user.role}</span>
+                  </div>
                 </div>
 
                 <button
                   onClick={logout}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 border border-rose-500/30 transition"
+                  className="px-3 py-2 text-xs font-semibold rounded-xl bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30 transition"
                 >
                   Sign Out
                 </button>
@@ -200,20 +216,59 @@ export default function Navbar() {
               <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="px-4 py-2 text-sm font-medium rounded-lg text-slate-300 hover:text-white transition"
+                  className="px-4 py-2 text-sm font-medium rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-2 text-sm font-medium rounded-lg bg-teal-500 text-slate-950 font-semibold hover:bg-teal-400 transition"
+                  className="px-4 py-2 text-sm font-semibold rounded-xl bg-teal-500 text-slate-950 hover:bg-teal-400 shadow-sm shadow-teal-500/20 transition"
                 >
                   Register
                 </Link>
               </div>
             )}
+
+            {/* Mobile Nav Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle navigation menu"
+              className="md:hidden p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {mobileMenuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
           </div>
         </div>
+
+        {/* Mobile Nav Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden py-3 border-t border-slate-800/80 space-y-1">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href || pathname?.startsWith(`${link.href}/`);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`block px-3 py-2 rounded-xl text-sm font-medium transition ${
+                    isActive
+                      ? 'bg-teal-500/15 text-teal-300 border border-teal-500/30'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-900'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Must Change Password Modal */}

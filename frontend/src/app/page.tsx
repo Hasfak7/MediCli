@@ -66,51 +66,126 @@ export default function HomePage() {
       value: doctors.length,
       subtitle: 'Registered consultants available',
       accentClass: 'text-teal-400',
+      badgeClass: 'bg-teal-500/10 border-teal-500/25 text-teal-400',
+      iconPath: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
     },
     {
       label: 'Specialisations',
       value: specialisations.length,
       subtitle: 'Medical departments covered',
       accentClass: 'text-emerald-400',
+      badgeClass: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400',
+      iconPath: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
     },
     {
       label: 'Sessions This Week',
       value: sessionsThisWeekCount,
       subtitle: 'Upcoming clinics in the next 7 days',
       accentClass: 'text-amber-400',
+      badgeClass: 'bg-amber-500/10 border-amber-500/25 text-amber-400',
+      iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
     },
   ];
 
+  const portalHref =
+    user?.role === 'ADMIN'
+      ? '/admin/dashboard'
+      : user?.role === 'MANAGER'
+      ? '/manager/dashboard'
+      : user?.role === 'DOCTOR'
+      ? '/doctor/dashboard'
+      : '/patient/dashboard';
+
   return (
-    <div className="space-y-12">
+    <div className="space-y-10">
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-900/60 via-slate-900 to-slate-950 border border-teal-500/20 p-8 sm:p-12 shadow-2xl">
-        <div className="max-w-3xl space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
-            Lanka Care Hospital, Colombo • Live Channelling
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-            Seamless Hospital Channelling &amp; <span className="text-teal-400">Real-Time</span> Appointments
-          </h1>
-          <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
-            Book physical clinic examinations and private online consultations with 40+ leading specialists. Follow your queue number live, consult in encrypted chat rooms, and receive digital prescriptions instantly.
-          </p>
-          <div className="flex flex-wrap gap-4 pt-2">
-            <Link
-              href="/search"
-              className="px-6 py-3 rounded-xl bg-teal-500 text-slate-950 font-bold hover:bg-teal-400 shadow-lg shadow-teal-500/25 transition transform hover:-translate-y-0.5"
-            >
-              Book a Doctor Now
-            </Link>
-            {!user && (
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-teal-950/80 via-slate-900 to-slate-950 border border-teal-500/20 p-6 sm:p-10 lg:p-12 shadow-2xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 w-80 h-80 rounded-full bg-teal-500/10 blur-3xl"
+        />
+        <div className="relative grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold">
+              <span className="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+              Lanka Care Hospital, Colombo • Live Channelling
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-[1.12]">
+              Seamless Hospital Channelling &amp;{' '}
+              <span className="bg-gradient-to-r from-teal-300 to-emerald-400 bg-clip-text text-transparent">
+                Real-Time
+              </span>{' '}
+              Appointments
+            </h1>
+            <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+              Book physical clinic examinations and private online consultations with leading hospital specialists. Follow your queue number live, consult in encrypted chat rooms, and receive digital prescriptions instantly.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
               <Link
-                href="/register"
-                className="px-6 py-3 rounded-xl bg-slate-800 text-white font-semibold hover:bg-slate-700 border border-slate-700 transition"
+                href="/search"
+                className="px-6 py-3.5 rounded-xl bg-teal-500 text-slate-950 font-bold text-sm hover:bg-teal-400 shadow-lg shadow-teal-500/25 transition transform hover:-translate-y-0.5"
               >
-                Create Patient Account
+                Book a Doctor Now &rarr;
               </Link>
-            )}
+              {user ? (
+                <Link
+                  href={portalHref}
+                  className="px-6 py-3.5 rounded-xl bg-slate-800/90 text-white font-semibold text-sm hover:bg-slate-700 border border-slate-700 transition"
+                >
+                  Open My Portal
+                </Link>
+              ) : (
+                <Link
+                  href="/register"
+                  className="px-6 py-3.5 rounded-xl bg-slate-800/90 text-white font-semibold text-sm hover:bg-slate-700 border border-slate-700 transition"
+                >
+                  Create Patient Account
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl bg-slate-950/75 backdrop-blur-md border border-slate-800/90 p-5 sm:p-6 space-y-4 shadow-xl">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-teal-400">
+                  Clinical Care Highlights
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+                  AES-256-GCM Secured
+                </span>
+              </div>
+
+              <div className="space-y-3 text-xs">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                  <span className="w-8 h-8 rounded-lg bg-teal-500/15 text-teal-300 flex items-center justify-center shrink-0 font-bold">
+                    #
+                  </span>
+                  <div>
+                    <div className="font-bold text-white">Live Queue Tracking</div>
+                    <div className="text-slate-400 mt-0.5">See real-time token updates and estimated consultation times.</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                  <span className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0 font-bold">
+                    Rx
+                  </span>
+                  <div>
+                    <div className="font-bold text-white">Encrypted Online Consultations</div>
+                    <div className="text-slate-400 mt-0.5">Private doctor-patient chat rooms and printable digital prescriptions.</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
+                  <span className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center shrink-0 font-bold">
+                    ✓
+                  </span>
+                  <div>
+                    <div className="font-bold text-white">Instant Slot Availability</div>
+                    <div className="text-slate-400 mt-0.5">Physical clinic rooms and remote consultations updated live.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -120,16 +195,23 @@ export default function HomePage() {
         {overviewStats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-2xl bg-slate-900 border border-slate-800 p-6 flex flex-col justify-between space-y-2"
+            className="rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition p-6 flex items-start justify-between gap-4 shadow-lg"
           >
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              {stat.label}
+            <div className="space-y-1.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                {stat.label}
+              </div>
+              <div className={`text-4xl font-black tracking-tight ${stat.accentClass}`}>
+                {loading ? '—' : stat.value}
+              </div>
+              <div className="text-xs text-slate-400">
+                {stat.subtitle}
+              </div>
             </div>
-            <div className={`text-4xl font-black tracking-tight ${stat.accentClass}`}>
-              {loading ? '—' : stat.value}
-            </div>
-            <div className="text-xs text-slate-500">
-              {stat.subtitle}
+            <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${stat.badgeClass}`}>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={stat.iconPath} />
+              </svg>
             </div>
           </div>
         ))}

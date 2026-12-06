@@ -170,6 +170,32 @@ export default function SearchPage() {
         )}
       </div>
 
+      {(searchName || selectedSpec || selectedType || selectedDate) && (
+        <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs">
+          <span className="text-slate-400">
+            Active filters applied •{' '}
+            <strong className="text-teal-300">
+              {viewMode === 'sessions' ? filteredSessions.length : filteredDoctors.length}
+            </strong>{' '}
+            result(s)
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSearchName('');
+              setSelectedSpec('');
+              setSelectedType('');
+              setSelectedDate('');
+              setSessionsPage(1);
+              setDoctorsPage(1);
+            }}
+            className="text-teal-400 hover:text-teal-300 font-semibold"
+          >
+            Reset Filters
+          </button>
+        </div>
+      )}
+
       {/* Results View: Sessions */}
       {loading ? (
         <div className="text-center py-12 text-slate-500">Loading clinic records...</div>
