@@ -56,11 +56,11 @@ export default function Pagination({
   const pageNumbers = getPageNumbers(safePage, totalPages);
 
   return (
-    <div className="pt-4 mt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-      <div className="text-slate-400">
-        Showing <span className="font-semibold text-slate-200">{startItem}</span>–
-        <span className="font-semibold text-slate-200">{endItem}</span> of{' '}
-        <span className="font-semibold text-slate-200">{totalItems}</span> {itemLabel}
+    <div className="pt-4 mt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div className="text-slate-500">
+        Showing <span className="font-semibold text-slate-900">{startItem}</span>–
+        <span className="font-semibold text-slate-900">{endItem}</span> of{' '}
+        <span className="font-semibold text-slate-900">{totalItems}</span> {itemLabel}
       </div>
 
       <nav aria-label="Pagination" className="flex items-center gap-1.5 flex-wrap justify-center">
@@ -68,14 +68,14 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(safePage - 1)}
           disabled={safePage <= 1}
-          className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-semibold hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition"
+          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition"
         >
           Prev
         </button>
 
         {pageNumbers.map((entry, idx) =>
           entry === 'ellipsis' ? (
-            <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-500 select-none">
+            <span key={`ellipsis-${idx}`} className="px-1.5 text-slate-400 select-none">
               …
             </span>
           ) : (
@@ -86,8 +86,8 @@ export default function Pagination({
               aria-current={entry === safePage ? 'page' : undefined}
               className={`min-w-[32px] px-2.5 py-1.5 rounded-lg font-bold transition border ${
                 entry === safePage
-                  ? 'bg-teal-500 text-slate-950 border-teal-400 shadow-sm shadow-teal-500/20'
-                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
               }`}
             >
               {entry}
@@ -99,7 +99,7 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(safePage + 1)}
           disabled={safePage >= totalPages}
-          className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-semibold hover:bg-slate-800 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition"
+          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 disabled:pointer-events-none transition"
         >
           Next
         </button>

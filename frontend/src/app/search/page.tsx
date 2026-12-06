@@ -71,21 +71,21 @@ export default function SearchPage() {
   const pagedDoctors = paginateItems(filteredDoctors, doctorsPage, DOCTORS_PAGE_SIZE);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tight">Find Doctors &amp; Channelling Sessions</h1>
-          <p className="text-slate-400 text-sm mt-1">
+          <h1 className="text-3xl font-black text-slate-900 tracking-tight">Find Doctors &amp; Channelling Sessions</h1>
+          <p className="text-slate-600 text-sm mt-1">
             Browse Lanka Care Hospital consultants and live clinic queues with real-time slot updates.
           </p>
         </div>
 
         {/* View Toggle */}
-        <div className="flex bg-slate-900 border border-slate-800 p-1 rounded-2xl">
+        <div className="flex bg-slate-100 border border-slate-200 p-1 rounded-2xl self-start sm:self-auto">
           <button
             onClick={() => setViewMode('sessions')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-              viewMode === 'sessions' ? 'bg-teal-500 text-slate-950' : 'text-slate-400 hover:text-white'
+              viewMode === 'sessions' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Channelling Clinics ({filteredSessions.length})
@@ -93,33 +93,33 @@ export default function SearchPage() {
           <button
             onClick={() => setViewMode('doctors')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-              viewMode === 'doctors' ? 'bg-teal-500 text-slate-950' : 'text-slate-400 hover:text-white'
+              viewMode === 'doctors' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            All Consultants Directory ({filteredDoctors.length})
+            All Consultants ({filteredDoctors.length})
           </button>
         </div>
       </div>
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-5 bg-slate-900 border border-slate-800 rounded-2xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Doctor Name</label>
+          <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">Doctor Name</label>
           <input
             type="text"
-            placeholder="Search e.g. abcd or Perera"
+            placeholder="Search e.g. Perera"
             value={searchName}
             onChange={(e) => {
               setSearchName(e.target.value);
               setSessionsPage(1);
               setDoctorsPage(1);
             }}
-            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
+            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:border-emerald-600 outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Specialisation</label>
+          <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">Specialisation</label>
           <select
             value={selectedSpec}
             onChange={(e) => {
@@ -127,7 +127,7 @@ export default function SearchPage() {
               setSessionsPage(1);
               setDoctorsPage(1);
             }}
-            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
+            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:border-emerald-600 outline-none"
           >
             <option value="">All Specialisations</option>
             {specialisations.map((sp) => (
@@ -139,14 +139,14 @@ export default function SearchPage() {
         {viewMode === 'sessions' && (
           <>
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Clinic Type</label>
+              <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">Clinic Type</label>
               <select
                 value={selectedType}
                 onChange={(e) => {
                   setSelectedType(e.target.value);
                   setSessionsPage(1);
                 }}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:border-emerald-600 outline-none"
               >
                 <option value="">All Types (Physical &amp; Online)</option>
                 <option value="PHYSICAL">Physical Hospital Clinic</option>
@@ -155,7 +155,7 @@ export default function SearchPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Clinic Date</label>
+              <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">Clinic Date</label>
               <input
                 type="date"
                 value={selectedDate}
@@ -163,7 +163,7 @@ export default function SearchPage() {
                   setSelectedDate(e.target.value);
                   setSessionsPage(1);
                 }}
-                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:border-emerald-600 outline-none"
               />
             </div>
           </>
@@ -171,10 +171,10 @@ export default function SearchPage() {
       </div>
 
       {(searchName || selectedSpec || selectedType || selectedDate) && (
-        <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs">
-          <span className="text-slate-400">
+        <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs shadow-xs">
+          <span className="text-slate-600">
             Active filters applied •{' '}
-            <strong className="text-teal-300">
+            <strong className="text-emerald-700">
               {viewMode === 'sessions' ? filteredSessions.length : filteredDoctors.length}
             </strong>{' '}
             result(s)
@@ -189,7 +189,7 @@ export default function SearchPage() {
               setSessionsPage(1);
               setDoctorsPage(1);
             }}
-            className="text-teal-400 hover:text-teal-300 font-semibold"
+            className="text-emerald-700 hover:text-emerald-800 font-semibold"
           >
             Reset Filters
           </button>
@@ -198,17 +198,19 @@ export default function SearchPage() {
 
       {/* Results View: Sessions */}
       {loading ? (
-        <div className="text-center py-12 text-slate-500">Loading clinic records...</div>
+        <div className="bg-white border border-slate-200 rounded-2xl text-center py-12 text-slate-500 shadow-sm">
+          Loading clinic records...
+        </div>
       ) : viewMode === 'sessions' ? (
         filteredSessions.length === 0 ? (
-          <div className="text-center py-16 bg-slate-900 border border-slate-800 rounded-3xl space-y-3">
-            <p className="text-slate-300 font-semibold">No channelling clinics match your search criteria.</p>
+          <div className="text-center py-16 bg-white border border-slate-200 rounded-3xl space-y-3 shadow-sm">
+            <p className="text-slate-800 font-semibold">No channelling clinics match your search criteria.</p>
             <p className="text-xs text-slate-500">
-              Check the &quot;All Consultants Directory&quot; tab to see all hospital doctors, or check if this doctor has scheduled clinics.
+              Check the &quot;All Consultants&quot; tab to see all hospital doctors, or check if this doctor has scheduled clinics.
             </p>
             <button
               onClick={() => setViewMode('doctors')}
-              className="mt-2 px-5 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs"
+              className="mt-2 px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700"
             >
               Browse Consultants Directory &rarr;
             </button>
@@ -217,65 +219,65 @@ export default function SearchPage() {
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-6">
               {pagedSessions.items.map((s) => (
-              <div
-                key={s.id}
-                className="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-teal-500/40 transition flex flex-col justify-between space-y-4"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-950/60 text-teal-300 border border-teal-500/30">
-                      {s.specialisationName}
+                <div
+                  key={s.id}
+                  className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-emerald-400 shadow-sm transition flex flex-col justify-between space-y-4"
+                >
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {s.specialisationName}
+                      </span>
+                      <h3 className="text-xl font-bold text-slate-900 mt-2">{s.doctorName}</h3>
+                      <div className="text-xs text-slate-500 mt-1">
+                        {s.sessionType === 'PHYSICAL' ? `Room: ${s.roomNumber}` : 'Online Remote Clinic'}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-lg font-black text-slate-900">LKR {s.fee.toLocaleString()}</span>
+                      <div className="text-[10px] text-slate-500">Consultation Fee</div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 py-3 border-y border-slate-200 text-center text-xs">
+                    <div>
+                      <div className="text-slate-500">Date</div>
+                      <div className="font-semibold text-slate-800">{s.sessionDate}</div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500">Hours</div>
+                      <div className="font-semibold text-slate-800">{s.startTime.slice(0, 5)} - {s.endTime.slice(0, 5)}</div>
+                    </div>
+                    <div>
+                      <div className="text-slate-500">Live Slots (RT-02)</div>
+                      <div className={`font-black ${s.availableCount > 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                        {s.availableCount} / {s.maxPatients} Left
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center pt-2">
+                    <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
+                      s.status === 'IN_PROGRESS' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
+                      s.status === 'OPEN' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
+                      'bg-slate-100 text-slate-600'
+                    }`}>
+                      {s.status}
                     </span>
-                    <h3 className="text-xl font-bold text-white mt-2">{s.doctorName}</h3>
-                    <div className="text-xs text-slate-400 mt-1">
-                      {s.sessionType === 'PHYSICAL' ? `Room: ${s.roomNumber}` : 'Online Remote Clinic'}
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-lg font-black text-white">LKR {s.fee.toLocaleString()}</span>
-                    <div className="text-[10px] text-slate-400">Consultation Fee</div>
+
+                    {s.availableCount > 0 && s.status !== 'CANCELLED' && s.status !== 'COMPLETED' ? (
+                      <Link
+                        href={`/patient/book/${s.id}`}
+                        className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition"
+                      >
+                        Channel Now
+                      </Link>
+                    ) : (
+                      <span className="text-xs font-semibold text-slate-500 px-3 py-2">Closed / Completed</span>
+                    )}
                   </div>
                 </div>
-
-                <div className="grid grid-cols-3 gap-2 py-3 border-y border-slate-800 text-center text-xs">
-                  <div>
-                    <div className="text-slate-500">Date</div>
-                    <div className="font-semibold text-slate-200">{s.sessionDate}</div>
-                  </div>
-                  <div>
-                    <div className="text-slate-500">Hours</div>
-                    <div className="font-semibold text-slate-200">{s.startTime.slice(0, 5)} - {s.endTime.slice(0, 5)}</div>
-                  </div>
-                  <div>
-                    <div className="text-slate-500">Live Slots (RT-02)</div>
-                    <div className={`font-black ${s.availableCount > 0 ? 'text-teal-400' : 'text-rose-400'}`}>
-                      {s.availableCount} / {s.maxPatients} Left
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-between items-center pt-2">
-                  <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${
-                    s.status === 'IN_PROGRESS' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
-                    s.status === 'OPEN' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
-                    'bg-slate-800 text-slate-400'
-                  }`}>
-                    {s.status}
-                  </span>
-
-                  {s.availableCount > 0 && s.status !== 'CANCELLED' && s.status !== 'COMPLETED' ? (
-                    <Link
-                      href={`/patient/book/${s.id}`}
-                      className="px-5 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 transition"
-                    >
-                      Channel Now
-                    </Link>
-                  ) : (
-                    <span className="text-xs font-semibold text-slate-500 px-3 py-2">Closed / Completed</span>
-                  )}
-                </div>
-              </div>
-            ))}
+              ))}
             </div>
             <Pagination
               currentPage={pagedSessions.safePage}
@@ -291,59 +293,59 @@ export default function SearchPage() {
         <div className="space-y-4">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {pagedDoctors.items.map((doc) => {
-            const docSessions = sessions.filter((s) => s.doctorId === doc.id && s.status !== 'CANCELLED' && s.status !== 'COMPLETED');
-            return (
-              <div
-                key={doc.id}
-                className="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 flex flex-col justify-between space-y-4"
-              >
-                <div>
-                  <div className="flex justify-between items-start">
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-950/60 text-teal-300 border border-teal-500/30">
-                      {doc.specialisationName}
-                    </span>
-                    <span className="text-xs font-bold text-amber-400">
-                      ★ {doc.averageRating || '5.0'}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-bold text-white mt-2">{doc.fullName}</h3>
-                  <div className="text-xs text-slate-400 font-mono mt-0.5">{doc.slmcRegNumber}</div>
-                  <p className="text-xs text-slate-300 mt-2 line-clamp-2">{doc.qualifications}</p>
-                </div>
-
-                <div className="border-t border-slate-800 pt-3">
-                  <div className="flex justify-between items-center text-xs mb-3">
-                    <span className="text-slate-400">Consultation Fee</span>
-                    <span className="font-black text-white">LKR {doc.fee?.toLocaleString()}</span>
+              const docSessions = sessions.filter((s) => s.doctorId === doc.id && s.status !== 'CANCELLED' && s.status !== 'COMPLETED');
+              return (
+                <div
+                  key={doc.id}
+                  className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 shadow-sm flex flex-col justify-between space-y-4"
+                >
+                  <div>
+                    <div className="flex justify-between items-start">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {doc.specialisationName}
+                      </span>
+                      <span className="text-xs font-bold text-amber-600">
+                        ★ {doc.averageRating || '5.0'}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 mt-2">{doc.fullName}</h3>
+                    <div className="text-xs text-slate-500 font-mono mt-0.5">{doc.slmcRegNumber}</div>
+                    <p className="text-xs text-slate-600 mt-2 line-clamp-2">{doc.qualifications}</p>
                   </div>
 
-                  {docSessions.length > 0 ? (
-                    <div className="space-y-2">
-                      <div className="text-[11px] font-semibold text-teal-400">Upcoming Clinic:</div>
-                      {docSessions.slice(0, 1).map((s) => (
-                        <div key={s.id} className="flex justify-between items-center bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs">
-                          <div>
-                            <span className="font-bold text-white">{s.sessionDate}</span>
-                            <div className="text-[10px] text-slate-400">{s.startTime.slice(0, 5)} • {s.sessionType}</div>
+                  <div className="border-t border-slate-200 pt-3">
+                    <div className="flex justify-between items-center text-xs mb-3">
+                      <span className="text-slate-500">Consultation Fee</span>
+                      <span className="font-black text-slate-900">LKR {doc.fee?.toLocaleString()}</span>
+                    </div>
+
+                    {docSessions.length > 0 ? (
+                      <div className="space-y-2">
+                        <div className="text-[11px] font-semibold text-emerald-700">Upcoming Clinic:</div>
+                        {docSessions.slice(0, 1).map((s) => (
+                          <div key={s.id} className="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
+                            <div>
+                              <span className="font-bold text-slate-900">{s.sessionDate}</span>
+                              <div className="text-[10px] text-slate-500">{s.startTime.slice(0, 5)} • {s.sessionType}</div>
+                            </div>
+                            <Link
+                              href={`/patient/book/${s.id}`}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700"
+                            >
+                              Channel Now
+                            </Link>
                           </div>
-                          <Link
-                            href={`/patient/book/${s.id}`}
-                            className="px-3 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-bold text-[11px] hover:bg-teal-400"
-                          >
-                            Channel Now
-                          </Link>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="p-3 bg-slate-950 rounded-xl text-center text-xs text-slate-400 border border-slate-800">
-                      No active sessions scheduled yet.
-                    </div>
-                  )}
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="p-3 bg-slate-50 rounded-xl text-center text-xs text-slate-500 border border-slate-200">
+                        No active sessions scheduled yet.
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
           </div>
           <Pagination
             currentPage={pagedDoctors.safePage}

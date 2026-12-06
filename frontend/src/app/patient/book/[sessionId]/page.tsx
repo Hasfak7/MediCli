@@ -60,68 +60,67 @@ export default function BookSessionPage() {
   };
 
   if (loading) return <div className="text-center py-16 text-slate-500">Loading session details...</div>;
-  if (!session) return <div className="text-center py-16 text-rose-400">{error || 'Session not available'}</div>;
+  if (!session) return <div className="text-center py-16 text-rose-600">{error || 'Session not available'}</div>;
 
   const nextAppNumber = session.bookedCount + 1;
   const estMins = (nextAppNumber - 1) * session.minutesPerPatient + session.delayMinutes;
 
   return (
     <div className="max-w-2xl mx-auto my-8">
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+      <div className="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-teal-950/60 text-teal-300 border border-teal-500/30">
+          <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
             {session.sessionType === 'PHYSICAL' ? 'Physical Hospital Consultation' : 'Online Consultation'}
           </span>
-          <h1 className="text-2xl font-bold text-white mt-2">Confirm Channelling with {session.doctorName}</h1>
-          <p className="text-sm text-slate-400">{session.specialisationName} • Lanka Care Hospital</p>
+          <h1 className="text-2xl font-bold text-slate-900 mt-2">Confirm Channelling with {session.doctorName}</h1>
+          <p className="text-sm text-slate-500">{session.specialisationName} • Lanka Care Hospital</p>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-medium">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
             {error}
           </div>
         )}
 
-        {/* Clinic Summary Card */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-950 rounded-2xl border border-slate-800 text-xs text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-center">
           <div>
             <div className="text-slate-500">Date</div>
-            <div className="font-bold text-slate-200 mt-1">{session.sessionDate}</div>
+            <div className="font-bold text-slate-900 mt-1">{session.sessionDate}</div>
           </div>
           <div>
             <div className="text-slate-500">Start Time</div>
-            <div className="font-bold text-slate-200 mt-1">{session.startTime.slice(0, 5)}</div>
+            <div className="font-bold text-slate-900 mt-1">{session.startTime.slice(0, 5)}</div>
           </div>
           <div>
             <div className="text-slate-500">Your Number</div>
-            <div className="font-bold text-teal-400 mt-1">#{nextAppNumber}</div>
+            <div className="font-bold text-emerald-700 mt-1">#{nextAppNumber}</div>
           </div>
           <div>
             <div className="text-slate-500">Fee</div>
-            <div className="font-bold text-white mt-1">LKR {session.fee.toLocaleString()}</div>
+            <div className="font-bold text-slate-900 mt-1">LKR {session.fee.toLocaleString()}</div>
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs space-y-1">
-          <div className="flex justify-between text-slate-300">
+        <div className="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 text-xs space-y-1.5">
+          <div className="flex justify-between text-slate-700">
             <span>Location:</span>
-            <span className="font-semibold text-white">
+            <span className="font-semibold text-slate-900">
               {session.sessionType === 'PHYSICAL' ? `Room ${session.roomNumber} (Reception Ground Floor)` : 'Online Consultation Room (Live STOMP Chat)'}
             </span>
           </div>
-          <div className="flex justify-between text-slate-300">
+          <div className="flex justify-between text-slate-700">
             <span>Estimated Consultation Time (BR-06):</span>
-            <span className="font-semibold text-teal-300">~{estMins} mins after session start</span>
+            <span className="font-semibold text-emerald-700">~{estMins} mins after session start</span>
           </div>
-          <div className="flex justify-between text-slate-300">
+          <div className="flex justify-between text-slate-700">
             <span>Cancellation Policy (BR-07):</span>
-            <span className="text-slate-400">Can be cancelled up to 3 hours prior to clinic start</span>
+            <span className="text-slate-500">Can be cancelled up to 3 hours prior to clinic start</span>
           </div>
         </div>
 
         <form onSubmit={handleBook} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
+            <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">
               Reason for Visit &amp; Symptoms (AES-256-GCM Encrypted)
             </label>
             <textarea
@@ -130,7 +129,7 @@ export default function BookSessionPage() {
               value={reasonForVisit}
               onChange={(e) => setReasonForVisit(e.target.value)}
               placeholder="Please describe your symptoms or reason for this appointment (visible only to you and your treating doctor)..."
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
+              className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:border-emerald-600 outline-none"
             ></textarea>
           </div>
 
@@ -138,14 +137,14 @@ export default function BookSessionPage() {
             <button
               type="button"
               onClick={() => router.back()}
-              className="w-1/3 py-3 rounded-xl bg-slate-800 text-white font-semibold text-sm hover:bg-slate-700 transition"
+              className="w-1/3 py-3 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 transition"
             >
               Back
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="w-2/3 py-3 rounded-xl bg-teal-500 text-slate-950 font-bold text-sm hover:bg-teal-400 transition disabled:opacity-50"
+              className="w-2/3 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition disabled:opacity-50"
             >
               {submitting ? 'Confirming Booking...' : 'Confirm Appointment'}
             </button>

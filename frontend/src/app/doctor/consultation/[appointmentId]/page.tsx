@@ -17,7 +17,7 @@ export default function ConsultationRoomPage() {
   const [newMessage, setNewMessage] = useState('');
   const [otherUserTyping, setOtherUserTyping] = useState(false);
   const [typingTimeout, setTypingTimeout] = useState<any>(null);
-  const [stompClient, setStompClient] = useState<any>(null);
+  const [, setStompClient] = useState<any>(null);
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -43,7 +43,6 @@ export default function ConsultationRoomPage() {
       );
     };
 
-    // Step 1: Ensure consultation started
     const initConsultation = async () => {
       try {
         let consultData: any;
@@ -58,13 +57,11 @@ export default function ConsultationRoomPage() {
         setAdvice(consultData.advice || '');
         setPrescription(consultData.prescription || '');
 
-        // Fetch historical messages
         const chatHistory = await apiFetch<any[]>(`/api/chat/${consultData.id}`);
         if (!isMounted) return;
         setMessages(chatHistory || []);
         setLoading(false);
 
-        // Connect STOMP client for real-time consultation chat (RT-03)
         const client = createStompClient(
           () => {
             if (!isMounted) return;
@@ -76,7 +73,6 @@ export default function ConsultationRoomPage() {
               } catch {}
             });
 
-            // RT-03 Typing Indicator
             client.subscribe(`/topic/consultation/${consultData.id}/typing`, (msg) => {
               try {
                 const typingData = JSON.parse(msg.body);
@@ -171,40 +167,40 @@ export default function ConsultationRoomPage() {
   };
 
   if (loading) return <div className="text-center py-16 text-slate-500">Connecting to secure consultation room...</div>;
-  if (!consultation) return <div className="text-center py-16 text-rose-400">Consultation room not found or unauthorized</div>;
+  if (!consultation) return <div className="text-center py-16 text-rose-600">Consultation room not found or unauthorized</div>;
 
   const isReadOnly = consultation.status === 'COMPLETED';
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-6 bg-slate-900 border border-slate-800 rounded-3xl">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-            <span className="text-xs font-bold uppercase text-teal-400">Encrypted Consultation Room (AES-256-GCM)</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            <span className="text-xs font-bold uppercase text-emerald-700">Encrypted Consultation Room (AES-256-GCM)</span>
             <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${
-              isReadOnly ? 'bg-slate-800 text-slate-400' : 'bg-emerald-950 text-emerald-300'
+              isReadOnly ? 'bg-slate-100 text-slate-600' : 'bg-emerald-100 text-emerald-800'
             }`}>
               {consultation.status}
             </span>
           </div>
-          <h1 className="text-2xl font-black text-white mt-1">
+          <h1 className="text-2xl font-black text-slate-900 mt-1">
             Consultation with {user?.role === 'DOCTOR' ? consultation.patientName : `Dr. ${consultation.doctorName}`}
           </h1>
-          <p className="text-xs text-slate-400">Ref: {consultation.bookingReference}</p>
+          <p className="text-xs text-slate-500">Ref: {consultation.bookingReference}</p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="text-right text-xs">
             <span className="text-slate-500">Live Status:</span>
-            <div className={`font-semibold ${connected ? 'text-emerald-400' : 'text-amber-400'}`}>
+            <div className={`font-semibold ${connected ? 'text-emerald-700' : 'text-amber-600'}`}>
               {connected ? '● STOMP Connected' : '○ Connecting...'}
             </div>
           </div>
           <button
             onClick={() => router.back()}
-            className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700"
+            className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200"
           >
             Leave Room
           </button>
@@ -213,9 +209,9 @@ export default function ConsultationRoomPage() {
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Real-time Chat Box (RT-03) */}
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col h-[560px]">
-          <div className="flex justify-between items-center pb-3 border-b border-slate-800 text-xs">
-            <span className="font-bold text-slate-300">Live Doctor-Patient Consultation Chat</span>
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col h-[560px]">
+          <div className="flex justify-between items-center pb-3 border-b border-slate-200 text-xs">
+            <span className="font-bold text-slate-800">Live Doctor-Patient Consultation Chat</span>
             <span className="text-slate-500">Max 1000 characters</span>
           </div>
 
@@ -232,11 +228,11 @@ export default function ConsultationRoomPage() {
                   <div key={m.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                     <div className="text-[10px] text-slate-500 mb-0.5 px-1">{senderLabel}</div>
                     <div className={`p-3 rounded-2xl max-w-sm text-sm ${
-                      isMe ? 'bg-teal-600 text-white rounded-tr-none' : 'bg-slate-800 text-slate-200 rounded-tl-none'
+                      isMe ? 'bg-emerald-600 text-white rounded-tr-none' : 'bg-slate-100 text-slate-900 border border-slate-200 rounded-tl-none'
                     }`}>
                       {m.message}
                     </div>
-                    <div className="text-[9px] text-slate-500 mt-0.5 px-1">
+                    <div className="text-[9px] text-slate-400 mt-0.5 px-1">
                       {new Date(m.sentAt).toLocaleTimeString()}
                     </div>
                   </div>
@@ -244,10 +240,10 @@ export default function ConsultationRoomPage() {
               })
             )}
             {otherUserTyping && (
-              <div className="flex items-center gap-2 text-xs text-teal-400 py-1.5 px-3 bg-teal-950/60 rounded-xl border border-teal-800/50 animate-pulse">
+              <div className="flex items-center gap-2 text-xs text-emerald-700 py-1.5 px-3 bg-emerald-50 rounded-xl border border-emerald-200 animate-pulse">
                 <span className="flex h-2 w-2 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
                 </span>
                 <span>{user?.role === 'DOCTOR' ? consultation.patientName : `Dr. ${consultation.doctorName}`} is typing...</span>
               </div>
@@ -255,22 +251,22 @@ export default function ConsultationRoomPage() {
           </div>
 
           {isReadOnly ? (
-            <div className="p-3 bg-slate-950 rounded-xl text-center text-xs text-slate-400 border border-slate-800">
+            <div className="p-3 bg-slate-50 rounded-xl text-center text-xs text-slate-600 border border-slate-200">
               🔒 This consultation has ended. Chat history is now read-only.
             </div>
           ) : (
-            <form onSubmit={handleSendMessage} className="pt-3 border-t border-slate-800 flex gap-2">
+            <form onSubmit={handleSendMessage} className="pt-3 border-t border-slate-200 flex gap-2">
               <input
                 type="text"
                 maxLength={1000}
                 value={newMessage}
                 onChange={(e) => handleTyping(e.target.value)}
                 placeholder="Type your message to doctor/patient..."
-                className="flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
+                className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:border-emerald-600 outline-none"
               />
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400 transition"
+                className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition"
               >
                 Send
               </button>
@@ -279,67 +275,67 @@ export default function ConsultationRoomPage() {
         </div>
 
         {/* Clinical Notes & Prescription Editor */}
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between h-[560px] space-y-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between h-[560px] space-y-4">
           <div className="space-y-4 overflow-y-auto">
-            <h2 className="text-base font-bold text-white">Diagnosis, Advice &amp; Prescription (Rx)</h2>
+            <h2 className="text-base font-bold text-slate-900">Diagnosis, Advice &amp; Prescription (Rx)</h2>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Clinical Diagnosis</label>
+              <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">Clinical Diagnosis</label>
               {user?.role === 'DOCTOR' && !isReadOnly ? (
                 <textarea
                   rows={2}
                   value={diagnosis}
                   onChange={(e) => setDiagnosis(e.target.value)}
                   placeholder="Primary diagnosis findings..."
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs focus:border-teal-400 outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:border-emerald-600 outline-none"
                 ></textarea>
               ) : (
-                <div className="p-3 bg-slate-950 rounded-xl text-xs text-slate-200 border border-slate-800">
+                <div className="p-3 bg-slate-50 rounded-xl text-xs text-slate-800 border border-slate-200">
                   {consultation.diagnosis || 'None recorded yet'}
                 </div>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Medical Advice &amp; Care</label>
+              <label className="block text-xs font-semibold text-slate-600 uppercase mb-1">Medical Advice &amp; Care</label>
               {user?.role === 'DOCTOR' && !isReadOnly ? (
                 <textarea
                   rows={2}
                   value={advice}
                   onChange={(e) => setAdvice(e.target.value)}
                   placeholder="Dietary, lifestyle and monitoring instructions..."
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs focus:border-teal-400 outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs focus:border-emerald-600 outline-none"
                 ></textarea>
               ) : (
-                <div className="p-3 bg-slate-950 rounded-xl text-xs text-slate-200 border border-slate-800">
+                <div className="p-3 bg-slate-50 rounded-xl text-xs text-slate-800 border border-slate-200">
                   {consultation.advice || 'Standard medical care'}
                 </div>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-teal-400 uppercase mb-1">Prescription (Rx Medicines)</label>
+              <label className="block text-xs font-semibold text-emerald-700 uppercase mb-1">Prescription (Rx Medicines)</label>
               {user?.role === 'DOCTOR' && !isReadOnly ? (
                 <textarea
                   rows={3}
                   value={prescription}
                   onChange={(e) => setPrescription(e.target.value)}
                   placeholder="e.g. Tab. Paracetamol 500mg tds (3 days)..."
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-teal-200 font-mono text-xs focus:border-teal-400 outline-none"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 font-mono text-xs focus:border-emerald-600 outline-none"
                 ></textarea>
               ) : (
-                <div className="p-3 bg-slate-950 rounded-xl text-xs text-teal-200 font-mono border border-slate-800 whitespace-pre-wrap">
+                <div className="p-3 bg-emerald-50/60 rounded-xl text-xs text-slate-900 font-mono border border-emerald-200 whitespace-pre-wrap">
                   {consultation.prescription || 'No medicines recorded'}
                 </div>
               )}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-800 flex justify-end gap-3">
+          <div className="pt-4 border-t border-slate-200 flex justify-end gap-3">
             {user?.role === 'CUSTOMER' && (
               <button
                 onClick={() => window.print()}
-                className="px-5 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-bold text-xs hover:bg-teal-400"
+                className="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700"
               >
                 🖨️ Print Prescription
               </button>
@@ -349,7 +345,7 @@ export default function ConsultationRoomPage() {
               <button
                 onClick={handleEndConsultation}
                 disabled={completing}
-                className="px-6 py-2.5 rounded-xl bg-teal-500 text-slate-950 font-black text-xs hover:bg-teal-400 transition disabled:opacity-50"
+                className="px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs hover:bg-emerald-700 transition disabled:opacity-50"
               >
                 {completing ? 'Completing...' : 'Finalize & End Consultation'}
               </button>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import Pagination, { paginateItems } from '@/components/Pagination';
+import WorkspaceSidebar from '@/components/WorkspaceSidebar';
 
 export default function ReportsPage() {
   const { user } = useAuth();
@@ -28,106 +29,122 @@ export default function ReportsPage() {
       .catch(() => setLoading(false));
   }, [user, router]);
 
-  if (loading) return <div className="text-center py-16 text-slate-500">Generating analytics reports...</div>;
-  if (!report) return <div className="text-center py-16 text-rose-400">Failed to load reports</div>;
+  const sidebarItems = [
+    { id: 'reception', label: 'Reception & Sessions', href: '/manager/dashboard' },
+    { id: 'reports', label: 'Reports & Analytics', href: '/manager/reports' },
+  ];
+
+  const topDoctors = report?.topDoctors || [];
+  const PAGE_SIZE = 8;
+  const pagedDoctors = paginateItems(topDoctors, doctorsPage, PAGE_SIZE);
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-black text-white tracking-tight">Hospital Analytics &amp; Reports</h1>
-        <p className="text-slate-400 text-sm mt-1">Real-time KPI metrics calculated directly via backend SQL/JPA aggregations</p>
-      </div>
-
-      {/* KPI Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-xs font-semibold text-slate-400 uppercase">Today&apos;s Clinics</span>
-          <div className="text-3xl font-black text-white">{report.totalSessionsToday}</div>
-          <div className="text-[10px] text-teal-400 font-medium">Scheduled clinics today</div>
+    <WorkspaceSidebar
+      title="Manager Workspace"
+      items={sidebarItems}
+      activeId="reports"
+    >
+      {loading ? (
+        <div className="bg-white border border-slate-200 rounded-2xl text-center py-16 text-slate-500 shadow-sm">
+          Generating analytics reports...
         </div>
-
-        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-xs font-semibold text-slate-400 uppercase">Total Revenue (LKR)</span>
-          <div className="text-3xl font-black text-teal-400">
-            LKR {report.totalRevenue ? report.totalRevenue.toLocaleString() : '0'}
-          </div>
-          <div className="text-[10px] text-slate-400">From paid appointments</div>
+      ) : !report ? (
+        <div className="bg-white border border-rose-200 rounded-2xl text-center py-16 text-rose-600 shadow-sm">
+          Failed to load reports
         </div>
-
-        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-xs font-semibold text-slate-400 uppercase">Physical vs Online</span>
-          <div className="text-2xl font-black text-white">
-            {report.physicalAppointmentsToday} <span className="text-sm font-normal text-slate-400">vs</span> {report.onlineAppointmentsToday}
-          </div>
-          <div className="text-[10px] text-slate-400">Physical clinics : Online consultations</div>
-        </div>
-
-        <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <span className="text-xs font-semibold text-slate-400 uppercase">No-Show Rate</span>
-          <div className={`text-3xl font-black ${report.noShowRatePercentage > 20 ? 'text-rose-400' : 'text-emerald-400'}`}>
-            {report.noShowRatePercentage}%
-          </div>
-          <div className="text-[10px] text-slate-400">Patients missed without cancel</div>
-        </div>
-      </div>
-
-      {/* Doctor Performance & Rating Table */}
-      <div className="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4">
-        <div className="flex justify-between items-center pb-3 border-b border-slate-800">
-          <div>
-            <h2 className="text-xl font-bold text-white">Doctor Performance &amp; Average Rating</h2>
-            <p className="text-xs text-slate-400">Revenue generated and patient ratings per consultant</p>
-          </div>
-        </div>
-
-        {(() => {
-          const topDoctors = report.topDoctors || [];
-          const PAGE_SIZE = 8;
-          const pagedDoctors = paginateItems(topDoctors, doctorsPage, PAGE_SIZE);
-          return (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-slate-800 text-slate-400 uppercase font-semibold">
-                      <th className="py-3 px-4">Consultant</th>
-                      <th className="py-3 px-4">Specialisation</th>
-                      <th className="py-3 px-4 text-center">Patients Seen</th>
-                      <th className="py-3 px-4 text-right">Revenue (LKR)</th>
-                      <th className="py-3 px-4 text-center">Avg Rating</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60">
-                    {pagedDoctors.items.map((d: any) => (
-                      <tr key={d.doctorId} className="hover:bg-slate-950/40">
-                        <td className="py-3.5 px-4 font-bold text-white text-sm">{d.doctorName}</td>
-                        <td className="py-3.5 px-4 text-slate-300">{d.specialisation}</td>
-                        <td className="py-3.5 px-4 text-center font-semibold text-slate-200">{d.totalPatients}</td>
-                        <td className="py-3.5 px-4 text-right font-black text-teal-400">
-                          LKR {d.revenueGenerated ? d.revenueGenerated.toLocaleString() : '0.00'}
-                        </td>
-                        <td className="py-3.5 px-4 text-center">
-                          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 font-bold border border-amber-500/20">
-                            ★ {d.averageRating || '5.0'} / 5.0
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+      ) : (
+        <div className="space-y-6">
+          {/* Header Banner & KPIs */}
+          <section className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-emerald-600 px-6 py-4 text-white">
+              <h1 className="text-xl font-bold tracking-tight">Hospital Analytics &amp; Reports</h1>
+              <p className="text-xs text-emerald-50/90 mt-0.5">
+                Real-time KPI metrics calculated directly via backend SQL/JPA aggregations
+              </p>
+            </div>
+            <div className="p-5 grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
+                <span className="text-xs font-semibold text-slate-500 uppercase">Today&apos;s Clinics</span>
+                <div className="text-3xl font-black text-slate-900">{report.totalSessionsToday}</div>
+                <div className="text-[10px] text-emerald-700 font-medium">Scheduled clinics today</div>
               </div>
-              <Pagination
-                currentPage={pagedDoctors.safePage}
-                totalItems={topDoctors.length}
-                pageSize={PAGE_SIZE}
-                onPageChange={setDoctorsPage}
-                itemLabel="consultants"
-              />
-            </>
-          );
-        })()}
-      </div>
-    </div>
+
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
+                <span className="text-xs font-semibold text-slate-500 uppercase">Total Revenue (LKR)</span>
+                <div className="text-2xl font-black text-emerald-700">
+                  LKR {report.totalRevenue ? report.totalRevenue.toLocaleString() : '0'}
+                </div>
+                <div className="text-[10px] text-slate-500">From paid appointments</div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
+                <span className="text-xs font-semibold text-slate-500 uppercase">Physical vs Online</span>
+                <div className="text-2xl font-black text-slate-900">
+                  {report.physicalAppointmentsToday} <span className="text-sm font-normal text-slate-400">vs</span> {report.onlineAppointmentsToday}
+                </div>
+                <div className="text-[10px] text-slate-500">Physical : Online consultations</div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-1">
+                <span className="text-xs font-semibold text-slate-500 uppercase">No-Show Rate</span>
+                <div className={`text-3xl font-black ${report.noShowRatePercentage > 20 ? 'text-rose-600' : 'text-emerald-700'}`}>
+                  {report.noShowRatePercentage}%
+                </div>
+                <div className="text-[10px] text-slate-500">Patients missed without cancel</div>
+              </div>
+            </div>
+          </section>
+
+          {/* Doctor Performance & Rating Table */}
+          <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-200">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Doctor Performance &amp; Average Rating</h2>
+                <p className="text-xs text-slate-500">Revenue generated and patient ratings per consultant</p>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase font-semibold bg-slate-50">
+                    <th className="py-3 px-4">Consultant</th>
+                    <th className="py-3 px-4">Specialisation</th>
+                    <th className="py-3 px-4 text-center">Patients Seen</th>
+                    <th className="py-3 px-4 text-right">Revenue (LKR)</th>
+                    <th className="py-3 px-4 text-center">Avg Rating</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {pagedDoctors.items.map((d: any) => (
+                    <tr key={d.doctorId} className="hover:bg-slate-50">
+                      <td className="py-3.5 px-4 font-bold text-slate-900 text-sm">{d.doctorName}</td>
+                      <td className="py-3.5 px-4 text-slate-600">{d.specialisation}</td>
+                      <td className="py-3.5 px-4 text-center font-semibold text-slate-800">{d.totalPatients}</td>
+                      <td className="py-3.5 px-4 text-right font-black text-emerald-700">
+                        LKR {d.revenueGenerated ? d.revenueGenerated.toLocaleString() : '0.00'}
+                      </td>
+                      <td className="py-3.5 px-4 text-center">
+                        <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                          ★ {d.averageRating || '5.0'} / 5.0
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <Pagination
+              currentPage={pagedDoctors.safePage}
+              totalItems={topDoctors.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setDoctorsPage}
+              itemLabel="consultants"
+            />
+          </section>
+        </div>
+      )}
+    </WorkspaceSidebar>
   );
 }
-
