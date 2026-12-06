@@ -9,7 +9,7 @@ export interface ApiError {
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   let token: string | null = null;
   if (typeof window !== 'undefined') {
-    token = localStorage.getItem('medichannel_jwt');
+    token = sessionStorage.getItem('medichannel_jwt') || localStorage.getItem('medichannel_jwt');
   }
 
   const headers = new Headers(options.headers || {});

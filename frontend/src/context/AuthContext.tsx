@@ -35,15 +35,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    // Check saved state on mount
-    const savedToken = localStorage.getItem('medichannel_jwt');
-    const savedUser = localStorage.getItem('medichannel_user');
+    // Prefer tab-scoped sessionStorage so multiple tabs (e.g. Patient & Doctor) do not overwrite each other's JWT
+    let savedToken = sessionStorage.getItem('medichannel_jwt');
+    let savedUser = sessionStorage.getItem('medichannel_user');
+
+    if (!savedToken || !savedUser) {
+      savedToken = localStorage.getItem('medichannel_jwt');
+      savedUser = localStorage.getItem('medichannel_user');
+      if (savedToken && savedUser) {
+        sessionStorage.setItem('medichannel_jwt', savedToken);
+        sessionStorage.setItem('medichannel_user', savedUser);
+      }
+    }
 
     if (savedToken && savedUser) {
       try {
         setToken(savedToken);
         setUser(JSON.parse(savedUser));
       } catch {
+        sessionStorage.removeItem('medichannel_jwt');
+        sessionStorage.removeItem('medichannel_user');
         localStorage.removeItem('medichannel_jwt');
         localStorage.removeItem('medichannel_user');
       }
@@ -62,6 +73,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
     setUser(sessionUser);
     setToken(jwt);
+    sessionStorage.setItem('medichannel_jwt', jwt);
+    sessionStorage.setItem('medichannel_user', JSON.stringify(sessionUser));
     localStorage.setItem('medichannel_jwt', jwt);
     localStorage.setItem('medichannel_user', JSON.stringify(sessionUser));
   };
@@ -72,6 +85,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {}
     setUser(null);
     setToken(null);
+    sessionStorage.removeItem('medichannel_jwt');
+    sessionStorage.removeItem('medichannel_user');
     localStorage.removeItem('medichannel_jwt');
     localStorage.removeItem('medichannel_user');
     router.push('/login');

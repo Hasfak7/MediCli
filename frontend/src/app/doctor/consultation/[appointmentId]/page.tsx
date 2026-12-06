@@ -34,6 +34,15 @@ export default function ConsultationRoomPage() {
       return;
     }
 
+    let isMounted = true;
+    let activeClient: ReturnType<typeof createStompClient> | null = null;
+
+    const appendMessageUnique = (incoming: any) => {
+      setMessages((prev) =>
+        prev.some((item) => item.id === incoming.id) ? prev : [...prev, incoming]
+      );
+    };
+
     // Step 1: Ensure consultation started
     const initConsultation = async () => {
       try {
@@ -43,6 +52,7 @@ export default function ConsultationRoomPage() {
         } else {
           consultData = await apiFetch<any>(`/api/consultations/by-appointment/${appointmentId}`);
         }
+        if (!isMounted) return;
         setConsultation(consultData);
         setDiagnosis(consultData.diagnosis || '');
         setAdvice(consultData.advice || '');
@@ -50,17 +60,19 @@ export default function ConsultationRoomPage() {
 
         // Fetch historical messages
         const chatHistory = await apiFetch<any[]>(`/api/chat/${consultData.id}`);
+        if (!isMounted) return;
         setMessages(chatHistory || []);
         setLoading(false);
 
         // Connect STOMP client for real-time consultation chat (RT-03)
         const client = createStompClient(
           () => {
+            if (!isMounted) return;
             setConnected(true);
             client.subscribe(`/topic/consultation/${consultData.id}`, (msg) => {
               try {
                 const received = JSON.parse(msg.body);
-                setMessages((prev) => [...prev, received]);
+                appendMessageUnique(received);
               } catch {}
             });
 
@@ -68,18 +80,22 @@ export default function ConsultationRoomPage() {
             client.subscribe(`/topic/consultation/${consultData.id}/typing`, (msg) => {
               try {
                 const typingData = JSON.parse(msg.body);
-                if (typingData.userId !== user?.id) {
+                if (Number(typingData.userId) !== Number(user?.id)) {
                   setOtherUserTyping(typingData.isTyping);
                 }
               } catch {}
             });
           },
-          () => setConnected(false)
+          () => {
+            if (isMounted) setConnected(false);
+          }
         );
 
+        activeClient = client;
         client.activate();
         setStompClient(client);
       } catch (err: any) {
+        if (!isMounted) return;
         alert(err.message || 'Error opening consultation room');
         setLoading(false);
       }
@@ -88,7 +104,8 @@ export default function ConsultationRoomPage() {
     initConsultation();
 
     return () => {
-      if (stompClient) stompClient.deactivate();
+      isMounted = false;
+      if (activeClient) activeClient.deactivate();
       if (typingTimeout) clearTimeout(typingTimeout);
     };
   }, [appointmentId, user, router]);
@@ -123,10 +140,13 @@ export default function ConsultationRoomPage() {
     }).catch(() => {});
 
     try {
-      await apiFetch(`/api/chat/${consultation.id}/send`, {
+      const sentMsg = await apiFetch<any>(`/api/chat/${consultation.id}/send`, {
         method: 'POST',
         body: JSON.stringify({ message: newMessage.trim() }),
       });
+      setMessages((prev) =>
+        prev.some((item) => item.id === sentMsg.id) ? prev : [...prev, sentMsg]
+      );
       setNewMessage('');
     } catch (err: any) {
       alert(err.message || 'Failed to send message');
@@ -204,10 +224,13 @@ export default function ConsultationRoomPage() {
               <div className="text-center text-xs text-slate-500 py-12">No messages yet. Send a message to start conversation.</div>
             ) : (
               messages.map((m) => {
-                const isMe = m.senderId === user?.id;
+                const isMe = Number(m.senderId) === Number(user?.id);
+                const senderLabel = isMe
+                  ? `You (${m.senderRole === 'CUSTOMER' ? 'Patient' : m.senderRole})`
+                  : (m.senderRole === 'CUSTOMER' ? 'Patient' : m.senderRole);
                 return (
                   <div key={m.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                    <div className="text-[10px] text-slate-500 mb-0.5 px-1">{m.senderRole}</div>
+                    <div className="text-[10px] text-slate-500 mb-0.5 px-1">{senderLabel}</div>
                     <div className={`p-3 rounded-2xl max-w-sm text-sm ${
                       isMe ? 'bg-teal-600 text-white rounded-tr-none' : 'bg-slate-800 text-slate-200 rounded-tl-none'
                     }`}>
