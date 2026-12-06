@@ -84,7 +84,7 @@ public class ConsultationService {
         return mapToResponse(consultation);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public ConsultationDtos.ConsultationResponse getConsultation(Long consultationId, Long requestingUserId, String ip) {
         ConsultationEntity c = consultationRepository.findById(consultationId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Consultation record not found"));
@@ -133,7 +133,7 @@ public class ConsultationService {
         return mapToResponse(saved);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public ConsultationDtos.ConsultationResponse getByAppointmentId(Long appointmentId, Long userId, String ip) {
         ConsultationEntity c = consultationRepository.findByAppointmentId(appointmentId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Consultation not found for appointment " + appointmentId));
