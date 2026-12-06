@@ -1,3 +1,10 @@
+import {
+  getValidTabToken,
+  isPublicApiRequest,
+  isTabSessionInvalidated,
+  notifyCurrentTabLogout,
+} from '@/lib/authSession';
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
 export interface ApiError {
@@ -7,9 +14,31 @@ export interface ApiError {
 }
 
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const isBrowser = typeof window !== 'undefined';
+  const isPublic = isPublicApiRequest(endpoint, options.method || 'GET');
   let token: string | null = null;
-  if (typeof window !== 'undefined') {
-    token = sessionStorage.getItem('medichannel_jwt') || localStorage.getItem('medichannel_jwt');
+
+  if (isBrowser) {
+    if (isTabSessionInvalidated()) {
+      notifyCurrentTabLogout();
+      if (!isPublic) {
+        const err: ApiError = {
+          status: 401,
+          message: 'Your session has been logged out. Please sign in again.',
+        };
+        throw err;
+      }
+    }
+
+    token = getValidTabToken();
+    if (!token && !isPublic) {
+      notifyCurrentTabLogout();
+      const err: ApiError = {
+        status: 401,
+        message: 'Authentication required. Please sign in again.',
+      };
+      throw err;
+    }
   }
 
   const headers = new Headers(options.headers || {});
@@ -26,12 +55,16 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
     headers,
   });
 
+  if (res.status === 401 && isBrowser && !isPublic) {
+    notifyCurrentTabLogout();
+  }
+
   if (res.status === 204) {
     return {} as T;
   }
 
   if (!res.ok) {
-    let errorData: any = {};
+    let errorData: Partial<ApiError> = {};
     try {
       errorData = await res.json();
     } catch {
