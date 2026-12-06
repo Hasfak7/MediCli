@@ -6,12 +6,14 @@ import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { createStompClient } from '@/lib/websocket';
+import Pagination, { paginateItems } from '@/components/Pagination';
 
 export default function PatientDashboard() {
   const { user } = useAuth();
   const router = useRouter();
 
   const [appointments, setAppointments] = useState<any[]>([]);
+  const [appointmentsPage, setAppointmentsPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [selectedConsultation, setSelectedConsultation] = useState<any>(null);
   const [feedbackAppId, setFeedbackAppId] = useState<number | null>(null);
@@ -195,8 +197,12 @@ export default function PatientDashboard() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-4">
-          {appointments.map((app) => (
+        (() => {
+          const PAGE_SIZE = 5;
+          const paged = paginateItems(appointments, appointmentsPage, PAGE_SIZE);
+          return (
+            <div className="space-y-4">
+              {paged.items.map((app) => (
             <div
               key={app.id}
               className="p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row justify-between gap-6"
@@ -301,7 +307,16 @@ export default function PatientDashboard() {
               </div>
             </div>
           ))}
-        </div>
+              <Pagination
+                currentPage={paged.safePage}
+                totalItems={appointments.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setAppointmentsPage}
+                itemLabel="appointments"
+              />
+            </div>
+          );
+        })()
       )}
 
       {/* Consultation Summary Modal */}

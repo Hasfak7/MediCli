@@ -4,12 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import Pagination, { paginateItems } from '@/components/Pagination';
 
 export default function ReportsPage() {
   const { user } = useAuth();
   const router = useRouter();
 
   const [report, setReport] = useState<any>(null);
+  const [doctorsPage, setDoctorsPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -78,36 +80,52 @@ export default function ReportsPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-800 text-slate-400 uppercase font-semibold">
-                <th className="py-3 px-4">Consultant</th>
-                <th className="py-3 px-4">Specialisation</th>
-                <th className="py-3 px-4 text-center">Patients Seen</th>
-                <th className="py-3 px-4 text-right">Revenue (LKR)</th>
-                <th className="py-3 px-4 text-center">Avg Rating</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60">
-              {report.topDoctors?.map((d: any) => (
-                <tr key={d.doctorId} className="hover:bg-slate-950/40">
-                  <td className="py-3.5 px-4 font-bold text-white text-sm">{d.doctorName}</td>
-                  <td className="py-3.5 px-4 text-slate-300">{d.specialisation}</td>
-                  <td className="py-3.5 px-4 text-center font-semibold text-slate-200">{d.totalPatients}</td>
-                  <td className="py-3.5 px-4 text-right font-black text-teal-400">
-                    LKR {d.revenueGenerated ? d.revenueGenerated.toLocaleString() : '0.00'}
-                  </td>
-                  <td className="py-3.5 px-4 text-center">
-                    <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 font-bold border border-amber-500/20">
-                      ★ {d.averageRating || '5.0'} / 5.0
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        {(() => {
+          const topDoctors = report.topDoctors || [];
+          const PAGE_SIZE = 8;
+          const pagedDoctors = paginateItems(topDoctors, doctorsPage, PAGE_SIZE);
+          return (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400 uppercase font-semibold">
+                      <th className="py-3 px-4">Consultant</th>
+                      <th className="py-3 px-4">Specialisation</th>
+                      <th className="py-3 px-4 text-center">Patients Seen</th>
+                      <th className="py-3 px-4 text-right">Revenue (LKR)</th>
+                      <th className="py-3 px-4 text-center">Avg Rating</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {pagedDoctors.items.map((d: any) => (
+                      <tr key={d.doctorId} className="hover:bg-slate-950/40">
+                        <td className="py-3.5 px-4 font-bold text-white text-sm">{d.doctorName}</td>
+                        <td className="py-3.5 px-4 text-slate-300">{d.specialisation}</td>
+                        <td className="py-3.5 px-4 text-center font-semibold text-slate-200">{d.totalPatients}</td>
+                        <td className="py-3.5 px-4 text-right font-black text-teal-400">
+                          LKR {d.revenueGenerated ? d.revenueGenerated.toLocaleString() : '0.00'}
+                        </td>
+                        <td className="py-3.5 px-4 text-center">
+                          <span className="px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 font-bold border border-amber-500/20">
+                            ★ {d.averageRating || '5.0'} / 5.0
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                currentPage={pagedDoctors.safePage}
+                totalItems={topDoctors.length}
+                pageSize={PAGE_SIZE}
+                onPageChange={setDoctorsPage}
+                itemLabel="consultants"
+              />
+            </>
+          );
+        })()}
       </div>
     </div>
   );

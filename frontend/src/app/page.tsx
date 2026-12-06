@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import Pagination, { paginateItems } from '@/components/Pagination';
 
 export default function HomePage() {
   const { user, login } = useAuth();
@@ -11,6 +12,8 @@ export default function HomePage() {
   const [doctors, setDoctors] = useState<any[]>([]);
   const [specialisations, setSpecialisations] = useState<any[]>([]);
   const [notices, setNotices] = useState<any[]>([]);
+  const [noticesPage, setNoticesPage] = useState(1);
+  const [sessionsPage, setSessionsPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -133,24 +136,35 @@ export default function HomePage() {
       </section>
 
       {/* Hospital Notices */}
-      {notices.length > 0 && (
-        <section className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
-          <div className="flex items-center gap-2 mb-4 text-teal-400 font-semibold text-sm uppercase tracking-wider">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Hospital Announcements &amp; Notices
-          </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {notices.map((n) => (
-              <div key={n.id} className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                <h4 className="font-bold text-white text-base mb-1">{n.title}</h4>
-                <p className="text-slate-400 text-sm leading-relaxed">{n.content}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {notices.length > 0 && (() => {
+        const NOTICES_PAGE_SIZE = 4;
+        const pagedNotices = paginateItems(notices, noticesPage, NOTICES_PAGE_SIZE);
+        return (
+          <section className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+            <div className="flex items-center gap-2 mb-4 text-teal-400 font-semibold text-sm uppercase tracking-wider">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Hospital Announcements &amp; Notices
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {pagedNotices.items.map((n) => (
+                <div key={n.id} className="p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                  <h4 className="font-bold text-white text-base mb-1">{n.title}</h4>
+                  <p className="text-slate-400 text-sm leading-relaxed">{n.content}</p>
+                </div>
+              ))}
+            </div>
+            <Pagination
+              currentPage={pagedNotices.safePage}
+              totalItems={notices.length}
+              pageSize={NOTICES_PAGE_SIZE}
+              onPageChange={setNoticesPage}
+              itemLabel="notices"
+            />
+          </section>
+        );
+      })()}
 
       {/* Today's Active Channelling Sessions */}
       <section className="space-y-6">
@@ -166,9 +180,13 @@ export default function HomePage() {
 
         {loading ? (
           <div className="text-center py-12 text-slate-500">Loading live sessions...</div>
-        ) : (
-          <div className="grid md:grid-cols-2 gap-6">
-            {sessions.map((s) => (
+        ) : (() => {
+          const SESSIONS_PAGE_SIZE = 4;
+          const pagedSessions = paginateItems(sessions, sessionsPage, SESSIONS_PAGE_SIZE);
+          return (
+            <div>
+              <div className="grid md:grid-cols-2 gap-6">
+                {pagedSessions.items.map((s) => (
               <div
                 key={s.id}
                 className="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between space-y-4"
@@ -221,8 +239,17 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
-          </div>
-        )}
+              </div>
+              <Pagination
+                currentPage={pagedSessions.safePage}
+                totalItems={sessions.length}
+                pageSize={SESSIONS_PAGE_SIZE}
+                onPageChange={setSessionsPage}
+                itemLabel="sessions"
+              />
+            </div>
+          );
+        })()}
       </section>
 
       {/* Presentation & Testing Sandbox Accounts Quick-Access */}

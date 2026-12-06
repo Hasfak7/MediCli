@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { apiFetch } from '@/lib/api';
 import { createStompClient } from '@/lib/websocket';
+import Pagination, { paginateItems } from '@/components/Pagination';
 
 export default function SearchPage() {
   const [sessions, setSessions] = useState<any[]>([]);
@@ -14,6 +15,8 @@ export default function SearchPage() {
   const [selectedType, setSelectedType] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
   const [viewMode, setViewMode] = useState<'sessions' | 'doctors'>('sessions');
+  const [sessionsPage, setSessionsPage] = useState(1);
+  const [doctorsPage, setDoctorsPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   const loadData = () => {
@@ -62,6 +65,11 @@ export default function SearchPage() {
     return matchesName && matchesSpec;
   });
 
+  const SESSIONS_PAGE_SIZE = 6;
+  const DOCTORS_PAGE_SIZE = 6;
+  const pagedSessions = paginateItems(filteredSessions, sessionsPage, SESSIONS_PAGE_SIZE);
+  const pagedDoctors = paginateItems(filteredDoctors, doctorsPage, DOCTORS_PAGE_SIZE);
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -101,7 +109,11 @@ export default function SearchPage() {
             type="text"
             placeholder="Search e.g. abcd or Perera"
             value={searchName}
-            onChange={(e) => setSearchName(e.target.value)}
+            onChange={(e) => {
+              setSearchName(e.target.value);
+              setSessionsPage(1);
+              setDoctorsPage(1);
+            }}
             className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
           />
         </div>
@@ -110,7 +122,11 @@ export default function SearchPage() {
           <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Specialisation</label>
           <select
             value={selectedSpec}
-            onChange={(e) => setSelectedSpec(e.target.value)}
+            onChange={(e) => {
+              setSelectedSpec(e.target.value);
+              setSessionsPage(1);
+              setDoctorsPage(1);
+            }}
             className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
           >
             <option value="">All Specialisations</option>
@@ -126,7 +142,10 @@ export default function SearchPage() {
               <label className="block text-xs font-semibold text-slate-400 uppercase mb-1">Clinic Type</label>
               <select
                 value={selectedType}
-                onChange={(e) => setSelectedType(e.target.value)}
+                onChange={(e) => {
+                  setSelectedType(e.target.value);
+                  setSessionsPage(1);
+                }}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
               >
                 <option value="">All Types (Physical &amp; Online)</option>
@@ -140,7 +159,10 @@ export default function SearchPage() {
               <input
                 type="date"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => {
+                  setSelectedDate(e.target.value);
+                  setSessionsPage(1);
+                }}
                 className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-teal-400 outline-none"
               />
             </div>
@@ -166,8 +188,9 @@ export default function SearchPage() {
             </button>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-6">
-            {filteredSessions.map((s) => (
+          <div className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-6">
+              {pagedSessions.items.map((s) => (
               <div
                 key={s.id}
                 className="p-6 rounded-2xl bg-slate-900 border border-slate-800 hover:border-teal-500/40 transition flex flex-col justify-between space-y-4"
@@ -227,12 +250,21 @@ export default function SearchPage() {
                 </div>
               </div>
             ))}
+            </div>
+            <Pagination
+              currentPage={pagedSessions.safePage}
+              totalItems={filteredSessions.length}
+              pageSize={SESSIONS_PAGE_SIZE}
+              onPageChange={setSessionsPage}
+              itemLabel="sessions"
+            />
           </div>
         )
       ) : (
         /* Results View: Doctors Directory */
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredDoctors.map((doc) => {
+        <div className="space-y-4">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {pagedDoctors.items.map((doc) => {
             const docSessions = sessions.filter((s) => s.doctorId === doc.id && s.status !== 'CANCELLED' && s.status !== 'COMPLETED');
             return (
               <div
@@ -286,6 +318,14 @@ export default function SearchPage() {
               </div>
             );
           })}
+          </div>
+          <Pagination
+            currentPage={pagedDoctors.safePage}
+            totalItems={filteredDoctors.length}
+            pageSize={DOCTORS_PAGE_SIZE}
+            onPageChange={setDoctorsPage}
+            itemLabel="consultants"
+          />
         </div>
       )}
     </div>

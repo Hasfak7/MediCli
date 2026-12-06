@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import Pagination, { paginateItems } from '@/components/Pagination';
 
 export default function ManagerDashboard() {
   const { user } = useAuth();
@@ -14,6 +15,12 @@ export default function ManagerDashboard() {
   const [rooms, setRooms] = useState<any[]>([]);
   const [appointments, setAppointments] = useState<any[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
+  const [sessionsPage, setSessionsPage] = useState(1);
+  const [appointmentsPage, setAppointmentsPage] = useState(1);
+  const [specsPage, setSpecsPage] = useState(1);
+  const [roomsPage, setRoomsPage] = useState(1);
+  const [doctorsPage, setDoctorsPage] = useState(1);
+  const [feedbacksPage, setFeedbacksPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   // Walk-in booking state
@@ -376,11 +383,19 @@ export default function ManagerDashboard() {
           {/* Active Sessions Control */}
           <div className="space-y-4">
             <h2 className="text-base font-bold text-slate-300 uppercase tracking-wider text-xs">Today&apos;s Sessions</h2>
-            <div className="space-y-3">
-              {sessions.map((s) => (
-                <div
-                  key={s.id}
-                  onClick={() => setSelectedSessionId(s.id)}
+            {(() => {
+              const SESSIONS_PAGE_SIZE = 5;
+              const pagedSessions = paginateItems(sessions, sessionsPage, SESSIONS_PAGE_SIZE);
+              return (
+                <>
+                  <div className="space-y-3">
+                    {pagedSessions.items.map((s) => (
+                      <div
+                        key={s.id}
+                        onClick={() => {
+                          setSelectedSessionId(s.id);
+                          setAppointmentsPage(1);
+                        }}
                   className={`p-4 rounded-2xl border text-left cursor-pointer transition flex flex-col justify-between space-y-2 ${
                     selectedSessionId === s.id
                       ? 'bg-teal-950/40 border-teal-500 shadow-lg shadow-teal-500/10'
@@ -423,7 +438,17 @@ export default function ManagerDashboard() {
                   </div>
                 </div>
               ))}
-            </div>
+                  </div>
+                  <Pagination
+                    currentPage={pagedSessions.safePage}
+                    totalItems={sessions.length}
+                    pageSize={SESSIONS_PAGE_SIZE}
+                    onPageChange={setSessionsPage}
+                    itemLabel="sessions"
+                  />
+                </>
+              );
+            })()}
 
             {/* Walk-in Booking Form */}
             <div className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-3">
@@ -476,9 +501,13 @@ export default function ManagerDashboard() {
 
               {appointments.length === 0 ? (
                 <div className="text-center py-12 text-slate-500">No appointments in this session.</div>
-              ) : (
-                <div className="space-y-3">
-                  {appointments.map((a) => (
+              ) : (() => {
+                const APPT_PAGE_SIZE = 6;
+                const pagedAppts = paginateItems(appointments, appointmentsPage, APPT_PAGE_SIZE);
+                return (
+                  <div>
+                    <div className="space-y-3">
+                      {pagedAppts.items.map((a) => (
                     <div
                       key={a.id}
                       className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs"
@@ -538,8 +567,17 @@ export default function ManagerDashboard() {
                       </div>
                     </div>
                   ))}
-                </div>
-              )}
+                    </div>
+                    <Pagination
+                      currentPage={pagedAppts.safePage}
+                      totalItems={appointments.length}
+                      pageSize={APPT_PAGE_SIZE}
+                      onPageChange={setAppointmentsPage}
+                      itemLabel="appointments"
+                    />
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Publish Hospital Notice Form */}
@@ -605,14 +643,29 @@ export default function ManagerDashboard() {
                   + Add Spec
                 </button>
               </form>
-              <div className="divide-y divide-slate-800 max-h-60 overflow-y-auto pr-1">
-                {specialisations.map((sp) => (
-                  <div key={sp.id} className="py-2.5 flex justify-between items-center text-xs">
-                    <span className="font-semibold text-slate-200">{sp.name}</span>
-                    <span className="text-slate-500">{sp.description || 'Speciality'}</span>
-                  </div>
-                ))}
-              </div>
+              {(() => {
+                const SPECS_PAGE_SIZE = 6;
+                const pagedSpecs = paginateItems(specialisations, specsPage, SPECS_PAGE_SIZE);
+                return (
+                  <>
+                    <div className="divide-y divide-slate-800 pr-1">
+                      {pagedSpecs.items.map((sp) => (
+                        <div key={sp.id} className="py-2.5 flex justify-between items-center text-xs">
+                          <span className="font-semibold text-slate-200">{sp.name}</span>
+                          <span className="text-slate-500">{sp.description || 'Speciality'}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <Pagination
+                      currentPage={pagedSpecs.safePage}
+                      totalItems={specialisations.length}
+                      pageSize={SPECS_PAGE_SIZE}
+                      onPageChange={setSpecsPage}
+                      itemLabel="specialisations"
+                    />
+                  </>
+                );
+              })()}
             </div>
 
             {/* Consultation Rooms Card */}
@@ -646,64 +699,92 @@ export default function ManagerDashboard() {
                   + Add Room
                 </button>
               </form>
-              <div className="divide-y divide-slate-800 max-h-60 overflow-y-auto pr-1">
-                {rooms.map((rm) => (
-                  <div key={rm.id} className="py-2.5 flex justify-between items-center text-xs">
-                    <div>
-                      <span className="font-bold text-slate-200">Room {rm.roomNumber}</span>
-                      <span className="text-slate-500 ml-2">({rm.buildingOrFloor || 'Main Wing'})</span>
+              {(() => {
+                const ROOMS_PAGE_SIZE = 6;
+                const pagedRooms = paginateItems(rooms, roomsPage, ROOMS_PAGE_SIZE);
+                return (
+                  <>
+                    <div className="divide-y divide-slate-800 pr-1">
+                      {pagedRooms.items.map((rm) => (
+                        <div key={rm.id} className="py-2.5 flex justify-between items-center text-xs">
+                          <div>
+                            <span className="font-bold text-slate-200">Room {rm.roomNumber}</span>
+                            <span className="text-slate-500 ml-2">({rm.buildingOrFloor || 'Main Wing'})</span>
+                          </div>
+                          <button
+                            onClick={() => handleToggleRoomActive(rm)}
+                            className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
+                              rm.active ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'
+                            }`}
+                          >
+                            {rm.active ? 'Active' : 'Inactive'}
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                    <button
-                      onClick={() => handleToggleRoomActive(rm)}
-                      className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
-                        rm.active ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'
-                      }`}
-                    >
-                      {rm.active ? 'Active' : 'Inactive'}
-                    </button>
-                  </div>
-                ))}
-              </div>
+                    <Pagination
+                      currentPage={pagedRooms.safePage}
+                      totalItems={rooms.length}
+                      pageSize={ROOMS_PAGE_SIZE}
+                      onPageChange={setRoomsPage}
+                      itemLabel="rooms"
+                    />
+                  </>
+                );
+              })()}
             </div>
           </div>
 
           {/* Doctor Directory & Fee Management */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-white">Consultant Doctor Directory &amp; Fees</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 uppercase font-semibold">
-                    <th className="py-3 px-4">Doctor</th>
-                    <th className="py-3 px-4">Specialisation</th>
-                    <th className="py-3 px-4">SLMC Reg</th>
-                    <th className="py-3 px-4">Qualifications</th>
-                    <th className="py-3 px-4">Channelling Fee</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {doctors.map((d) => (
-                    <tr key={d.id} className="hover:bg-slate-950/40">
-                      <td className="py-3 px-4 font-bold text-white">{d.fullName}</td>
-                      <td className="py-3 px-4 text-teal-300">{d.specialisationName}</td>
-                      <td className="py-3 px-4 font-mono text-slate-400">{d.slmcRegNumber}</td>
-                      <td className="py-3 px-4 text-slate-300">{d.qualifications || 'MBBS'}</td>
-                      <td className="py-3 px-4 font-mono font-bold text-amber-400">LKR {d.fee?.toLocaleString()}</td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          onClick={() => handleStartEditDoctor(d)}
-                          className="px-3 py-1 rounded-lg bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 font-semibold text-xs border border-teal-500/30"
-                        >
-                          Edit Profile
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          {(() => {
+            const DOCS_PAGE_SIZE = 8;
+            const pagedDoctors = paginateItems(doctors, doctorsPage, DOCS_PAGE_SIZE);
+            return (
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <h2 className="text-base font-bold text-white">Consultant Doctor Directory &amp; Fees</h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400 uppercase font-semibold">
+                        <th className="py-3 px-4">Doctor</th>
+                        <th className="py-3 px-4">Specialisation</th>
+                        <th className="py-3 px-4">SLMC Reg</th>
+                        <th className="py-3 px-4">Qualifications</th>
+                        <th className="py-3 px-4">Channelling Fee</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60">
+                      {pagedDoctors.items.map((d) => (
+                        <tr key={d.id} className="hover:bg-slate-950/40">
+                          <td className="py-3 px-4 font-bold text-white">{d.fullName}</td>
+                          <td className="py-3 px-4 text-teal-300">{d.specialisationName}</td>
+                          <td className="py-3 px-4 font-mono text-slate-400">{d.slmcRegNumber}</td>
+                          <td className="py-3 px-4 text-slate-300">{d.qualifications || 'MBBS'}</td>
+                          <td className="py-3 px-4 font-mono font-bold text-amber-400">LKR {d.fee?.toLocaleString()}</td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              onClick={() => handleStartEditDoctor(d)}
+                              className="px-3 py-1 rounded-lg bg-teal-500/20 text-teal-300 hover:bg-teal-500/30 font-semibold text-xs border border-teal-500/30"
+                            >
+                              Edit Profile
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination
+                  currentPage={pagedDoctors.safePage}
+                  totalItems={doctors.length}
+                  pageSize={DOCS_PAGE_SIZE}
+                  onPageChange={setDoctorsPage}
+                  itemLabel="doctors"
+                />
+              </div>
+            );
+          })()}
         </div>
       ) : (
         <div className="space-y-8">
@@ -719,67 +800,82 @@ export default function ManagerDashboard() {
               </span>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 uppercase font-semibold">
-                    <th className="py-3 px-4">Doctor</th>
-                    <th className="py-3 px-4">Rating</th>
-                    <th className="py-3 px-4">Comment</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4 text-right">Moderation Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {feedbacks.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-500">No patient feedback submitted yet.</td>
-                    </tr>
-                  ) : (
-                    feedbacks.map((f) => (
-                      <tr key={f.id} className="hover:bg-slate-950/40">
-                        <td className="py-3 px-4 font-bold text-white">{f.doctorName || `Doctor #${f.doctorId}`}</td>
-                        <td className="py-3 px-4 font-bold text-amber-400 font-mono">★ {f.rating}/5</td>
-                        <td className="py-3 px-4 text-slate-300 max-w-xs">{f.comment}</td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
-                            f.status === 'APPROVED' ? 'bg-emerald-950 text-emerald-300' :
-                            f.status === 'HIDDEN' ? 'bg-rose-950 text-rose-300' :
-                            'bg-amber-950 text-amber-300'
-                          }`}>
-                            {f.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right space-x-2">
-                          {f.status !== 'APPROVED' && (
-                            <button
-                              onClick={() => handleModerateFeedback(f.id, 'APPROVED')}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-semibold"
-                            >
-                              Approve
-                            </button>
-                          )}
-                          {f.status !== 'HIDDEN' && (
-                            <button
-                              onClick={() => handleModerateFeedback(f.id, 'HIDDEN')}
-                              className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-[11px] font-semibold"
-                            >
-                              Hide
-                            </button>
-                          )}
-                          <button
-                            onClick={() => handleDeleteFeedback(f.id)}
-                            className="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[11px] font-semibold"
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+            {(() => {
+              const FEEDBACK_PAGE_SIZE = 8;
+              const pagedFeedbacks = paginateItems(feedbacks, feedbacksPage, FEEDBACK_PAGE_SIZE);
+              return (
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-800 text-slate-400 uppercase font-semibold">
+                          <th className="py-3 px-4">Doctor</th>
+                          <th className="py-3 px-4">Rating</th>
+                          <th className="py-3 px-4">Comment</th>
+                          <th className="py-3 px-4">Status</th>
+                          <th className="py-3 px-4 text-right">Moderation Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/60">
+                        {feedbacks.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} className="py-8 text-center text-slate-500">No patient feedback submitted yet.</td>
+                          </tr>
+                        ) : (
+                          pagedFeedbacks.items.map((f) => (
+                            <tr key={f.id} className="hover:bg-slate-950/40">
+                              <td className="py-3 px-4 font-bold text-white">{f.doctorName || `Doctor #${f.doctorId}`}</td>
+                              <td className="py-3 px-4 font-bold text-amber-400 font-mono">★ {f.rating}/5</td>
+                              <td className="py-3 px-4 text-slate-300 max-w-xs">{f.comment}</td>
+                              <td className="py-3 px-4">
+                                <span className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
+                                  f.status === 'APPROVED' ? 'bg-emerald-950 text-emerald-300' :
+                                  f.status === 'HIDDEN' ? 'bg-rose-950 text-rose-300' :
+                                  'bg-amber-950 text-amber-300'
+                                }`}>
+                                  {f.status}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-right space-x-2">
+                                {f.status !== 'APPROVED' && (
+                                  <button
+                                    onClick={() => handleModerateFeedback(f.id, 'APPROVED')}
+                                    className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[11px] font-semibold"
+                                  >
+                                    Approve
+                                  </button>
+                                )}
+                                {f.status !== 'HIDDEN' && (
+                                  <button
+                                    onClick={() => handleModerateFeedback(f.id, 'HIDDEN')}
+                                    className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 text-[11px] font-semibold"
+                                  >
+                                    Hide
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => handleDeleteFeedback(f.id)}
+                                  className="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 text-[11px] font-semibold"
+                                >
+                                  Delete
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Pagination
+                    currentPage={pagedFeedbacks.safePage}
+                    totalItems={feedbacks.length}
+                    pageSize={FEEDBACK_PAGE_SIZE}
+                    onPageChange={setFeedbacksPage}
+                    itemLabel="reviews"
+                  />
+                </>
+              );
+            })()}
           </div>
 
           {/* Hospital Public Notices */}

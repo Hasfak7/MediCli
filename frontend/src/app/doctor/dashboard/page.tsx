@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import Pagination, { paginateItems } from '@/components/Pagination';
 
 export default function DoctorDashboard() {
   const { user } = useAuth();
@@ -13,6 +14,8 @@ export default function DoctorDashboard() {
   const [sessions, setSessions] = useState<any[]>([]);
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
   const [patientList, setPatientList] = useState<any[]>([]);
+  const [sessionsPage, setSessionsPage] = useState(1);
+  const [patientsPage, setPatientsPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [doctorProfile, setDoctorProfile] = useState<any>(null);
 
@@ -75,6 +78,10 @@ export default function DoctorDashboard() {
   };
 
   const selectedSession = sessions.find((s) => s.id === selectedSessionId);
+  const SESSIONS_PAGE_SIZE = 5;
+  const PATIENTS_PAGE_SIZE = 8;
+  const pagedSessions = paginateItems(sessions, sessionsPage, SESSIONS_PAGE_SIZE);
+  const pagedPatients = paginateItems(patientList, patientsPage, PATIENTS_PAGE_SIZE);
 
   return (
     <div className="space-y-8">
@@ -114,10 +121,13 @@ export default function DoctorDashboard() {
           <div className="space-y-4">
             <h2 className="text-base font-bold text-slate-300 uppercase tracking-wider text-xs">My Scheduled Clinics</h2>
             <div className="space-y-3">
-              {sessions.map((s) => (
+              {pagedSessions.items.map((s) => (
                 <button
                   key={s.id}
-                  onClick={() => setSelectedSessionId(s.id)}
+                  onClick={() => {
+                    setSelectedSessionId(s.id);
+                    setPatientsPage(1);
+                  }}
                   className={`w-full p-4 rounded-2xl border text-left transition flex justify-between items-start ${
                     selectedSessionId === s.id
                       ? 'bg-teal-950/40 border-teal-500 shadow-lg shadow-teal-500/10'
@@ -143,6 +153,13 @@ export default function DoctorDashboard() {
                 </button>
               ))}
             </div>
+            <Pagination
+              currentPage={pagedSessions.safePage}
+              totalItems={sessions.length}
+              pageSize={SESSIONS_PAGE_SIZE}
+              onPageChange={setSessionsPage}
+              itemLabel="clinics"
+            />
           </div>
 
           {/* Session Patient Queue Details */}
@@ -169,7 +186,7 @@ export default function DoctorDashboard() {
                   <div className="text-center py-12 text-slate-500">No patients booked in this session yet.</div>
                 ) : (
                   <div className="space-y-3">
-                    {patientList.map((p) => (
+                    {pagedPatients.items.map((p) => (
                       <div
                         key={p.id}
                         className={`p-4 rounded-2xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${
@@ -234,6 +251,13 @@ export default function DoctorDashboard() {
                         </div>
                       </div>
                     ))}
+                    <Pagination
+                      currentPage={pagedPatients.safePage}
+                      totalItems={patientList.length}
+                      pageSize={PATIENTS_PAGE_SIZE}
+                      onPageChange={setPatientsPage}
+                      itemLabel="patients"
+                    />
                   </div>
                 )}
               </div>

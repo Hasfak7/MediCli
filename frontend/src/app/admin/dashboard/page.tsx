@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import Pagination, { paginateItems } from '@/components/Pagination';
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -11,8 +12,11 @@ export default function AdminDashboard() {
 
   const [users, setUsers] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [auditLogsTotal, setAuditLogsTotal] = useState(0);
   const [specialisations, setSpecialisations] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'users' | 'logs' | 'createStaff'>('users');
+  const [usersPage, setUsersPage] = useState(1);
+  const [logsPage, setLogsPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   // Search and filter for users
@@ -28,14 +32,29 @@ export default function AdminDashboard() {
   const [doctorSpecId, setDoctorSpecId] = useState<number>(1);
   const [doctorFee, setDoctorFee] = useState(3500);
 
+  const LOGS_PAGE_SIZE = 10;
+  const USERS_PAGE_SIZE = 10;
+
+  const loadAuditLogs = (pageNumber = logsPage) => {
+    apiFetch<any>(`/api/admin/audit-logs?page=${Math.max(0, pageNumber - 1)}&size=${LOGS_PAGE_SIZE}`)
+      .then((logData) => {
+        const content = logData?.content || (Array.isArray(logData) ? logData : []);
+        setAuditLogs(content);
+        setAuditLogsTotal(typeof logData?.totalElements === 'number' ? logData.totalElements : content.length);
+      })
+      .catch(() => {});
+  };
+
   const loadData = () => {
     Promise.all([
       apiFetch<any[]>('/api/admin/users').catch(() => []),
-      apiFetch<any>('/api/admin/audit-logs?size=50').catch(() => ({ content: [] })),
+      apiFetch<any>(`/api/admin/audit-logs?page=${Math.max(0, logsPage - 1)}&size=${LOGS_PAGE_SIZE}`).catch(() => ({ content: [], totalElements: 0 })),
       apiFetch<any[]>('/api/specialisations').catch(() => []),
     ]).then(([userData, logData, specData]) => {
       setUsers(userData || []);
-      setAuditLogs(logData.content || logData || []);
+      const content = logData?.content || (Array.isArray(logData) ? logData : []);
+      setAuditLogs(content);
+      setAuditLogsTotal(typeof logData?.totalElements === 'number' ? logData.totalElements : content.length);
       setSpecialisations(specData || []);
       setLoading(false);
     });
@@ -126,7 +145,7 @@ export default function AdminDashboard() {
             activeTab === 'logs' ? 'bg-teal-500 text-slate-950' : 'bg-slate-900 text-slate-400 hover:text-white'
           }`}
         >
-          Security Audit Logs ({auditLogs.length})
+          Security Audit Logs ({auditLogsTotal})
         </button>
         <button
           onClick={() => setActiveTab('createStaff')}
@@ -140,7 +159,14 @@ export default function AdminDashboard() {
 
       {loading ? (
         <div className="text-center py-12 text-slate-500">Loading admin console...</div>
-      ) : activeTab === 'users' ? (
+      ) : activeTab === 'users' ? (() => {
+        const filteredUsers = users.filter((u) => {
+          const matchesSearch = !searchQuery || u.email?.toLowerCase().includes(searchQuery.toLowerCase()) || u.id?.toString().includes(searchQuery);
+          const matchesRole = roleFilter === 'ALL' || u.role === roleFilter;
+          return matchesSearch && matchesRole;
+        });
+        const pagedUsers = paginateItems(filteredUsers, usersPage, USERS_PAGE_SIZE);
+        return (
         <div className="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pb-3 border-b border-slate-800">
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -148,12 +174,18 @@ export default function AdminDashboard() {
                 type="text"
                 placeholder="Search users by email or ID..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setUsersPage(1);
+                }}
                 className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs focus:border-teal-400 outline-none w-full sm:w-72"
               />
               <select
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
+                onChange={(e) => {
+                  setRoleFilter(e.target.value);
+                  setUsersPage(1);
+                }}
                 className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs focus:border-teal-400 outline-none"
               >
                 <option value="ALL">All Roles</option>
@@ -164,11 +196,7 @@ export default function AdminDashboard() {
               </select>
             </div>
             <span className="text-xs text-slate-400">
-              Showing {users.filter((u) => {
-                const matchesSearch = !searchQuery || u.email?.toLowerCase().includes(searchQuery.toLowerCase()) || u.id?.toString().includes(searchQuery);
-                const matchesRole = roleFilter === 'ALL' || u.role === roleFilter;
-                return matchesSearch && matchesRole;
-              }).length} of {users.length} users
+              Showing {filteredUsers.length} of {users.length} users
             </span>
           </div>
 
@@ -185,11 +213,7 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
-                {users.filter((u) => {
-                  const matchesSearch = !searchQuery || u.email?.toLowerCase().includes(searchQuery.toLowerCase()) || u.id?.toString().includes(searchQuery);
-                  const matchesRole = roleFilter === 'ALL' || u.role === roleFilter;
-                  return matchesSearch && matchesRole;
-                }).map((u) => (
+                {pagedUsers.items.map((u) => (
                   <tr key={u.id} className="hover:bg-slate-950/40">
                     <td className="py-3 px-4 font-mono text-slate-500">#{u.id}</td>
                     <td className="py-3 px-4 font-semibold text-white">{u.email}</td>
@@ -235,8 +259,16 @@ export default function AdminDashboard() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={pagedUsers.safePage}
+            totalItems={filteredUsers.length}
+            pageSize={USERS_PAGE_SIZE}
+            onPageChange={setUsersPage}
+            itemLabel="users"
+          />
         </div>
-      ) : activeTab === 'logs' ? (
+        );
+      })() : activeTab === 'logs' ? (
         <div className="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-4">
           <div className="text-xs text-slate-400 pb-2 border-b border-slate-800">
             Immutable Audit Trail (Contains zero medical data, tokens or passwords)
@@ -265,6 +297,16 @@ export default function AdminDashboard() {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={logsPage}
+            totalItems={auditLogsTotal}
+            pageSize={LOGS_PAGE_SIZE}
+            onPageChange={(nextPage) => {
+              setLogsPage(nextPage);
+              loadAuditLogs(nextPage);
+            }}
+            itemLabel="audit logs"
+          />
         </div>
       ) : (
         <div className="max-w-xl p-8 bg-slate-900 border border-slate-800 rounded-3xl space-y-6">
